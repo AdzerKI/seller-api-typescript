@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { Model3dOrientationDto, SellerCatalogItemDto } from './api/types.gen.ts';
-import { ItemFailure, type CatalogMapping, type Item, type ItemRecord } from './catalog.ts';
+import type { Model3dOrientationDto, ParcelDto, SellerCatalogItemDto } from './api/types.gen.ts';
+import { ItemFailure, type CatalogMapping, type Item, type ItemRecord, type ParcelMapping } from './catalog.ts';
 
 const URL_PATTERN = /^https?:\/\//;
 
@@ -9,6 +9,15 @@ const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
 const NUMERIC_FIELDS = new Set(['price', 'quantity', 'updateMonths']);
 
 const ORIENTATION_AXES = ['rollDeg', 'pitchDeg', 'yawDeg'] as const;
+
+const PARCEL_SIZES = [
+  ['weightGrams', 'weight'],
+  ['lengthCm', 'length'],
+  ['widthCm', 'width'],
+  ['heightCm', 'height'],
+] as const;
+
+const PARCEL_PRECISION = 6;
 
 const YES = 'да';
 
@@ -43,6 +52,8 @@ function item(
 ): Item {
   const categoryId = text(valueAt(record, mapping.category));
   if (categoryId !== undefined) payload['categoryId'] = categoryId;
+  const shopCategoryPath = levels(valueAt(record, mapping.shopCategory));
+  if (shopCategoryPath.length > 0) payload['shopCategoryPath'] = shopCategoryPath;
 
   const attributes: Record<string, string> = {};
   for (const [name, path] of Object.entries(mapping.attributes ?? {})) {
@@ -51,11 +62,34 @@ function item(
   }
   if (Object.keys(attributes).length > 0) payload['attributes'] = attributes;
 
+  const variants = (mapping.variants ?? []).flatMap((variant) => {
+    const price = fieldValue('price', valueAt(record, variant.price));
+    if (price === undefined) return [];
+    const fileUrls = media(record, variant.files);
+    const updateMonths = fieldValue('updateMonths', valueAt(record, variant.updateMonths));
+    const imageUrl = media(record, variant.image)[0];
+    return [
+      {
+        name: variant.name,
+        price,
+        includes3dModel: variant.includes3dModel ?? false,
+        ...(fileUrls.length > 0 ? { fileUrls } : {}),
+        ...(updateMonths === undefined ? {} : { updateMonths }),
+        ...(imageUrl === undefined ? {} : { imageUrl }),
+      },
+    ];
+  });
+
   const roles = mapping.images ?? {};
   const cover = media(record, roles.cover).slice(0, 1);
   const second = media(record, roles.second)[0];
   const images = [
-    ...new Set([...cover, ...media(record, roles.gallery), ...(second === undefined ? [] : [second])]),
+    ...new Set([
+      ...cover,
+      ...media(record, roles.gallery),
+      ...(second === undefined ? [] : [second]),
+      ...variants.flatMap((variant) => (variant.imageUrl === undefined ? [] : [variant.imageUrl])),
+    ]),
   ];
   if (images.length > 0) payload['imageUrls'] = images;
   if (second !== undefined) payload['secondImageUrl'] = second;
@@ -66,6 +100,9 @@ function item(
     const orientation = orientationOf(valueAt(record, mapping.model3d?.orientation));
     if (orientation !== undefined) payload['model3dOrientation'] = orientation;
   }
+
+  const parcel = mapping.parcel === undefined ? undefined : parcelOf(record, mapping.parcel);
+  if (parcel !== undefined) payload['parcel'] = parcel;
 
   const manager = text(valueAt(record, mapping.package?.manager));
   const packageName = text(valueAt(record, mapping.package?.name));
@@ -78,21 +115,6 @@ function item(
   const repositoryUrl = text(valueAt(record, mapping.package?.git));
   if (repositoryUrl !== undefined) payload['packageGitSource'] = { repositoryUrl };
 
-  const variants = (mapping.variants ?? []).flatMap((variant) => {
-    const price = fieldValue('price', valueAt(record, variant.price));
-    if (price === undefined) return [];
-    const fileUrls = media(record, variant.files);
-    const updateMonths = fieldValue('updateMonths', valueAt(record, variant.updateMonths));
-    return [
-      {
-        name: variant.name,
-        price,
-        includes3dModel: variant.includes3dModel ?? false,
-        ...(fileUrls.length > 0 ? { fileUrls } : {}),
-        ...(updateMonths === undefined ? {} : { updateMonths }),
-      },
-    ];
-  });
   if (variants.length > 0) payload['variants'] = variants;
 
   const fingerprint = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
@@ -117,6 +139,11 @@ function media(record: ItemRecord, path: string | undefined): string[] {
   });
 }
 
+function levels(value: unknown): string[] {
+  const entries = Array.isArray(value) ? value : [value];
+  return entries.flatMap((entry) => text(entry) ?? []);
+}
+
 function fieldValue(field: string, value: unknown): unknown {
   if (value === null || value === undefined) return undefined;
   if (typeof value === 'boolean' || typeof value === 'number') return value;
@@ -134,6 +161,18 @@ function text(value: unknown): string | undefined {
     return String(value);
   }
   return undefined;
+}
+
+function parcelOf(record: ItemRecord, mapping: ParcelMapping): ParcelDto | undefined {
+  const parcel: Record<string, unknown> = {};
+  for (const [field, key] of PARCEL_SIZES) {
+    const size = Number(text(record.value(mapping[key])) ?? Number.NaN);
+    if (!(size > 0)) return undefined;
+    parcel[field] = Math.ceil(Number(size.toFixed(PARCEL_PRECISION)));
+  }
+  const packaging = text(valueAt(record, mapping.packaging));
+  if (packaging !== undefined) parcel['packaging'] = packaging;
+  return parcel as ParcelDto;
 }
 
 function orientationOf(value: unknown): Model3dOrientationDto | undefined {

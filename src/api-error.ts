@@ -4,7 +4,7 @@ const CONFLICT = 409;
 
 const SERVER_ERROR = 500;
 
-const CLIENT_ERROR = 400;
+const CONTENT_REJECTIONS = new Set([400, 413, 422]);
 
 const REQUEST_IN_FLIGHT = 'IDEMPOTENCY_REQUEST_IN_FLIGHT';
 
@@ -36,8 +36,8 @@ export class ApiError extends Error {
     );
   }
 
-  get rejected(): boolean {
-    return this.status >= CLIENT_ERROR && this.status < SERVER_ERROR && !this.transient;
+  get invalid(): boolean {
+    return CONTENT_REJECTIONS.has(this.status);
   }
 }
 

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import type { SellerCatalogSyncResultDto } from './api/types.gen.ts';
 import { ApiError } from './api-error.ts';
 import { ItemFailure, type CatalogSource, type Item } from './catalog.ts';
@@ -6,6 +5,8 @@ import { ItemBuilder } from './item-builder.ts';
 import type { ItemState, ItemStore } from './item-store.ts';
 import type { SellerApiClient } from './seller-api-client.ts';
 import { SyncReport } from './sync-report.ts';
+
+const NOT_FOUND = 404;
 
 export interface SyncOptions {
   readonly only?: string;
@@ -64,7 +65,7 @@ export class Synchronizer {
     const gone = [...known.values()].filter((state) => !seen.has(state.key));
     if (gone.length === 0) return;
     for (const state of gone) {
-      if (state.advertisementId !== null) await this.#client.archive(state.advertisementId);
+      if (state.advertisementId !== null) await this.#archive(state.advertisementId);
     }
     await this.#store.delete(
       name,
@@ -74,14 +75,18 @@ export class Synchronizer {
   }
 
   async #send(catalog: string, items: Item[], known: Map<string, ItemState>, report: SyncReport) {
+    const { organizationId, publish = true } = this.#client.config;
     let results: SellerCatalogSyncResultDto[];
     try {
-      results = (await this.#client.sync(
-        items.map((item) => item.payload),
-        randomUUID(),
-      )).results;
+      ({ results } = await this.#client.advertisement.syncCatalog({
+        body: {
+          items: items.map((item) => item.payload),
+          publish,
+          ...(organizationId === undefined ? {} : { organizationId }),
+        },
+      }));
     } catch (failure) {
-      if (!(failure instanceof ApiError) || !failure.rejected) throw failure;
+      if (!(failure instanceof ApiError) || !failure.invalid) throw failure;
       if (items.length > 1) {
         for (const item of items) await this.#send(catalog, [item], known, report);
         return;
@@ -112,7 +117,7 @@ export class Synchronizer {
     const advertisementId = result.advertisementId ?? null;
     const previous = state?.advertisementId ?? null;
     if (advertisementId !== null && previous !== null && previous !== advertisementId) {
-      await this.#client.archive(previous);
+      await this.#archive(previous);
     }
     const error = result.error ?? null;
     const details = error === null ? null : (result.errorDetails ?? null);
@@ -129,6 +134,14 @@ export class Synchronizer {
     if (error !== null) report.fail(catalog, item.sku, error, details);
     else if (result.created) report.created++;
     else report.updated++;
+  }
+
+  async #archive(id: string) {
+    try {
+      await this.#client.advertisement.deleteAd({ path: { id } });
+    } catch (failure) {
+      if (!(failure instanceof ApiError) || failure.status !== NOT_FOUND) throw failure;
+    }
   }
 
   async #failed(

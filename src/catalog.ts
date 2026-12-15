@@ -10,15 +10,26 @@ export interface VariantMapping {
   readonly price: string;
   readonly files?: string;
   readonly updateMonths?: string;
+  readonly image?: string;
   readonly includes3dModel?: boolean;
+}
+
+export interface ParcelMapping {
+  readonly weight: string;
+  readonly length: string;
+  readonly width: string;
+  readonly height: string;
+  readonly packaging?: string;
 }
 
 export interface CatalogMapping {
   readonly category?: string;
+  readonly shopCategory?: string;
   readonly fields?: Readonly<Record<string, string>>;
   readonly attributes?: Readonly<Record<string, string>>;
   readonly images?: { readonly cover?: string; readonly second?: string; readonly gallery?: string };
   readonly model3d?: { readonly url?: string; readonly orientation?: string };
+  readonly parcel?: ParcelMapping;
   readonly package?: { readonly manager?: string; readonly name?: string; readonly git?: string };
   readonly variants?: readonly VariantMapping[];
 }
