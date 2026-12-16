@@ -6,6 +6,10 @@ export type ClientOptions = {
 
 export type ActiveVersion = 'ORIGINAL' | 'PROCESSED';
 
+export type AddBundleItemRequestDto = {
+    advertisementId: string;
+};
+
 export type AddDisputeEvidenceRequestDto = {
     fileId: string;
     description?: string | null;
@@ -296,6 +300,12 @@ export type BarcodeType = 'EAN13' | 'EAN8' | 'UPC_A' | 'CODE128' | 'CODE39' | 'I
 
 export type BookingActor = 'CLIENT' | 'PROVIDER' | 'SECRETARY' | 'SCHEDULE';
 
+export type BookingClosedDaysRequestDto = {
+    startsOn: string;
+    endsOn: string;
+    closed: boolean;
+};
+
 export type BookingContactRequestDto = {
     contactName: string;
     contactPhone: string;
@@ -311,8 +321,15 @@ export type BookingDaySlotsResponseDto = {
 export type BookingDeskServiceResponseDto = {
     advertisementId: string;
     title: string;
+    mode: BookingMode;
     variants: Array<BookingServiceVariant>;
     requirements: Array<BookingRequirementDto>;
+};
+
+export type BookingDeskStayDaysResponseDto = {
+    days: Array<StayNightDto>;
+    units: Array<BookingStayUnitResponseDto>;
+    bookings: Array<BookingResponseDto>;
 };
 
 export type BookingManualRequestDto = {
@@ -326,10 +343,13 @@ export type BookingManualVisitRequestDto = {
     contact: BookingContactRequestDto;
 };
 
+export type BookingMode = 'SLOTS' | 'DATES';
+
 export type BookingMoveRequestDto = {
     startsAt?: string | null;
     resourceIds: Array<string | null>;
     sessionId?: string | null;
+    stay?: StayDatesDto | null;
 };
 
 export type BookingPassResponseDto = {
@@ -393,9 +413,11 @@ export type BookingResponseDto = {
     variantName?: string;
     startsAt: string;
     endsAt: string;
+    stay?: BookingStay;
     status: BookingStatus;
     expiresAt?: string;
     changeableUntil?: string;
+    refundPercent?: number;
     guestKey?: string;
     resourceIds: Array<string>;
     contactName?: string;
@@ -406,6 +428,7 @@ export type BookingResponseDto = {
     visitId?: string;
     visit: Array<BookingVisitLineResponseDto>;
     restDue: boolean;
+    depositHeld?: number;
     source: BookingSource;
     sourcePage?: string;
 };
@@ -464,6 +487,7 @@ export type BookingSlotRequestDto = {
     variantId?: string | null;
     startsAt?: string | null;
     sessionId?: string | null;
+    stay?: StayDatesDto | null;
     resourceIds: Array<string | null>;
 };
 
@@ -485,6 +509,33 @@ export type BookingSlotResponseDto = {
 export type BookingSource = 'PLATFORM' | 'SITE';
 
 export type BookingStatus = 'HOLD' | 'OFFERED' | 'AWAITING_PAYMENT' | 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'NO_SHOW' | 'COMPLETED';
+
+export type BookingStay = {
+    startsOn: string;
+    startTime: string;
+    endsOn: string;
+    endTime: string;
+    guests: number;
+    quote: StayQuoteDto;
+    refundSteps: Array<StayRefundStepDto>;
+};
+
+export type BookingStayQuoteResponseDto = {
+    advertisementId: string;
+    available: boolean;
+    quote?: StayQuoteDto;
+};
+
+export type BookingStayQuotesRequestDto = {
+    advertisementIds: Array<string>;
+    stay: StayDatesDto;
+};
+
+export type BookingStayUnitResponseDto = {
+    resourceId: string;
+    takenNights: Array<string>;
+    closedDays: Array<string>;
+};
 
 export type BookingVisitItemRequestDto = {
     advertisementId: string;
@@ -542,6 +593,7 @@ export type BookingWebhookData = {
     variantId?: string;
     startsAt: string;
     timeZone?: string;
+    stay?: StayDatesDto;
     actor: BookingActor;
 };
 
@@ -551,6 +603,47 @@ export type BreadcrumbDto = {
         [key: string]: string;
     };
     level?: number;
+};
+
+export type BundleDetailResponseDto = {
+    id: string;
+    title: string;
+    description?: string;
+    bundleDiscountPercent: number;
+    status: EntityStatus;
+    items: Array<BundleItemResponseDto>;
+    totalPrice: number;
+    discountedPrice: number;
+    review?: ContentReview;
+    rejectionType?: RejectionType;
+    rejectionNote?: string;
+    rejectionNoteEn?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type BundleItemResponseDto = {
+    id: string;
+    advertisementId: string;
+    advertisementTitle?: string;
+    price?: number;
+    thumbnailUrl?: string;
+    rank: string;
+};
+
+export type BundleResponseDto = {
+    id: string;
+    title: string;
+    description?: string;
+    bundleDiscountPercent: number;
+    status: EntityStatus;
+    itemCount: number;
+    review?: ContentReview;
+    rejectionType?: RejectionType;
+    rejectionNote?: string;
+    rejectionNoteEn?: string;
+    createdAt: string;
+    updatedAt: string;
 };
 
 export type CallDirection = 'INBOUND' | 'OUTBOUND' | 'MISSED';
@@ -572,6 +665,17 @@ export type CarrierPointResponseDto = {
 };
 
 export type CarrierPointType = 'PICKUP_POINT' | 'POSTAMAT' | 'POST_OFFICE' | 'TERMINAL';
+
+export type CartDiscountResponseDto = {
+    id: string;
+    minOrderAmount: number;
+    minOrderDiscountPercent: number;
+    validFrom?: string;
+    validUntil?: string;
+    active: boolean;
+    createdAt: string;
+    updatedAt: string;
+};
 
 export type CategoryAttributeDto = {
     id: string;
@@ -696,12 +800,67 @@ export type ChannelCallSummaryResponseDto = {
 
 export type ChannelCodesState = 'PENDING' | 'ACCEPTED' | 'REJECTED';
 
+export type ChatBlocking = 'VIEWER' | 'OTHER';
+
+export type ChatCounterpartyDto = {
+    userId?: string;
+    organizationId?: string;
+    displayName?: string;
+    avatarUrl?: string;
+    lastSeenAt?: string;
+    deleted: boolean;
+};
+
+export type ChatMemberResponseDto = {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    chatId?: string;
+    userId?: string;
+    displayName?: string;
+    avatarUrl?: string;
+    lastSeenAt?: string;
+    role?: ChatMemberRole;
+    isCreator?: boolean;
+    joinedAt?: string;
+    leftAt?: string;
+    blocked?: boolean;
+};
+
+export type ChatMemberRole = 'OWNER' | 'MEMBER';
+
 export type ChatMessageSentWebhookData = {
     messageId: string;
     chatId: string;
     messageType: MessageType;
     sentAt: string;
 };
+
+export type ChatResponseDto = {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    chatType?: ChatType;
+    name?: string;
+    members?: Array<ChatMemberResponseDto>;
+    counterparty?: ChatCounterpartyDto;
+    blocking?: ChatBlocking;
+    blockable: boolean;
+    lastMessage?: MessageResponseDto;
+    unreadCount: number;
+    status?: EntityStatus;
+    organizationId?: string;
+    advertisementId?: string;
+    advertisementTitle?: string;
+    channelAttachmentTypes?: Array<string>;
+    channelServiceReply: boolean;
+    sellerResponseLate: boolean;
+    pinned: boolean;
+    pinnable: boolean;
+    removable: boolean;
+};
+
+export type ChatType = 'USER_TO_USER' | 'ORGANIZATION' | 'DISPUTE' | 'CHANNEL' | 'SECRETARY';
 
 export type ClaimDecision = 'INVOICE_CORRECTION' | 'REFUND' | 'REJECTED';
 
@@ -840,7 +999,39 @@ export type CounterpartyUpdateRequestDtoPatch = {
     tags?: Array<string> | null;
 };
 
+export type CreateBundleRequestDto = {
+    advertisementIds: Array<string>;
+    title: string;
+    description?: string | null;
+    bundleDiscountPercent: number;
+};
+
+export type CreateProposalRequestDto = {
+    price: number;
+    variantId?: string | null;
+    productionDays?: number | null;
+    validUntil?: string | null;
+    terms?: string | null;
+    fileId?: string | null;
+    parentProposalId?: string | null;
+};
+
 export type Currency = 'RUB' | 'USD' | 'EUR' | 'CNY' | 'KZT';
+
+export type CursorPageResponseDtoChatResponseDto = {
+    content: Array<ChatResponseDto>;
+    nextCursor?: string;
+};
+
+export type CursorPageResponseDtoEarningsMovementResponseDto = {
+    content: Array<EarningsMovementResponseDto>;
+    nextCursor?: string;
+};
+
+export type CursorPageResponseDtoMessageResponseDto = {
+    content: Array<MessageResponseDto>;
+    nextCursor?: string;
+};
 
 export type CursorPageResponseDtoSellerEventResponseDto = {
     content: Array<SellerEventResponseDto>;
@@ -876,7 +1067,11 @@ export type DealInquiryCreatedWebhookData = {
 
 export type DealOutcome = 'COMPLETED' | 'NOT_COMPLETED';
 
+export type DealRole = 'BUYER' | 'SELLER';
+
 export type DeliveryDocumentType = 'LABEL' | 'WAYBILL';
+
+export type DiscountType = 'GLOBAL' | 'CATEGORY' | 'ADVERTISEMENT';
 
 export type DispatchFulfillmentRequestDto = {
     carrierName?: string | null;
@@ -1000,6 +1195,39 @@ export type DocumentSignatureDto = {
     signatures: Array<Signature>;
 };
 
+export type EarningsMovementResponseDto = {
+    id: string;
+    journalId: string;
+    journalType: LedgerJournalType;
+    postedAt: string;
+    groupId?: string;
+    purposeType?: EntityType;
+    purposeId?: string;
+    amount: number;
+    commission: number;
+};
+
+export type EgaisAction = 'ACT' | 'WRITE_OFF' | 'RETURN' | 'ACT_REPEAL' | 'WRITE_OFF_REPEAL' | 'RETURN_REPEAL';
+
+export type EgaisOperationDto = {
+    id: string;
+    action: EgaisAction;
+    state: EgaisState;
+    registrationId?: string;
+    refusal?: EgaisRefusal;
+    refusalText?: string;
+    repeatable: boolean;
+};
+
+export type EgaisProductDto = {
+    alcoholCode: string;
+    unitQuantity: number;
+};
+
+export type EgaisRefusal = 'REJECTED' | 'COUNTERPARTY_REJECTED' | 'COUNTERPARTY_DIFFERENCES' | 'CERTIFICATE_SHORTAGE' | 'MARKS_REQUIRED' | 'OUTCOME_UNKNOWN' | 'WITHDRAWN' | 'DISCONNECTED';
+
+export type EgaisState = 'PREPARED' | 'WAITING' | 'AT_COUNTERPARTY' | 'DONE' | 'FAILED';
+
 export type ElectronicWaybillResponseDto = {
     provider: IntegrationProvider;
     link: string;
@@ -1009,7 +1237,7 @@ export type ElectronicWaybillResponseDto = {
 
 export type EntityStatus = 'ACCEPTED' | 'ACTIVE' | 'BLOCKED' | 'CANCELLED' | 'DELETED' | 'PENDING' | 'PENDING_VERIFICATION' | 'PENDING_MODERATION' | 'REJECTED' | 'DRAFT' | 'ARCHIVED' | 'CLOSED' | 'EXPIRED' | 'DONE' | 'FAILED';
 
-export type EntityType = 'USER' | 'USER_PROFILE' | 'USER_SETTINGS' | 'USER_CONTACT' | 'LIST_VIEW' | 'USER_SESSION' | 'USER_CONSENT' | 'ACCOUNT_MERGE_REQUEST' | 'CONTACT_CHANGE_REQUEST' | 'CONTACT_CHANGE_REVERT' | 'API_KEY' | 'SANDBOX' | 'CLIENT_APP_AUTHORIZATION' | 'CLIENT_APP_CONNECTION' | 'DEVELOPER_APP' | 'STAFF_ROLE' | 'ORGANIZATION' | 'ORGANIZATION_MEMBER' | 'ORGANIZATION_ROLE' | 'ORGANIZATION_MEMBER_REQUEST' | 'ORGANIZATION_MEMBER_INVITATION' | 'ORGANIZATION_BRANCH' | 'ORGANIZATION_BANK_DETAILS' | 'ORGANIZATION_SIGNATORY' | 'ORGANIZATION_SEAL' | 'ORGANIZATION_EDO_BOX' | 'ORGANIZATION_DOMAIN' | 'ORGANIZATION_CERTIFICATE' | 'ORGANIZATION_DOCUMENT' | 'ORGANIZATION_VERIFICATION' | 'ORGANIZATION_VERIFICATION_DECISION' | 'OWNERSHIP_TRANSFER' | 'REGISTRY_ENTRY' | 'ADVERTISEMENT' | 'ADVERTISEMENT_IMAGE' | 'ADVERTISEMENT_VIDEO' | 'ADVERTISEMENT_MEDIA' | 'ADVERTISEMENT_DOCUMENT' | 'ADVERTISEMENT_VARIANT' | 'PACKAGE_VERSION' | 'OWNER_ATTRIBUTE_FILE' | 'PACKAGE_GIT_SOURCE' | 'REPOSITORY_TOKEN' | 'ADVERTISEMENT_REVISION' | 'ADVERTISEMENT_INSPECTION' | 'ADVERTISEMENT_INSPECTION_MEDIA' | 'PARTNER_PROFILE' | 'CATEGORY' | 'CATEGORY_ATTRIBUTE' | 'CATEGORY_COMPONENT' | 'CATEGORY_VARIANT' | 'PICTURE_VARIANT' | 'SERVICE_TILE' | 'CATALOG_ATTRIBUTE' | 'ATTRIBUTE_VALUE' | 'ATTRIBUTE_VALUE_GROUP' | 'PRODUCT_LINE' | 'MODEL' | 'MODEL_CODE' | 'MODEL_OFFER' | 'MODEL_PARTS_PROPOSAL' | 'MODEL_PART_LINK' | 'MODEL_SOURCE' | 'MODEL_SOURCE_MAPPING' | 'MODEL_BRAND_LINE' | 'MODEL_NAME_RULE' | 'MODEL_IMPORT_REVIEW' | 'BRAND_OWNERSHIP' | 'PRODUCT_CLASSIFIER_CODE' | 'PLATFORM_PROMOTION' | 'SELLER_PAGE_TEMPLATE' | 'SELLER_PROMO_CODE' | 'SHARED_CART' | 'BUNDLE' | 'BUNDLE_ITEM' | 'WEBHOOK' | 'QUESTION' | 'EXPERT_PICK' | 'INQUIRY' | 'PROPOSAL' | 'RFQ' | 'RFQ_QUOTE' | 'HIRING_RESPONSE' | 'LEASING_LEAD' | 'REVIEW' | 'RATING_FRAUD' | 'CHAT' | 'MESSAGE' | 'TICKET' | 'COMPLAINT' | 'DISPUTE' | 'DISPUTE_DECISION' | 'APPEAL' | 'KB_ARTICLE' | 'KB_CATEGORY' | 'KB_TEST' | 'KB_TEMPLATE' | 'KB_ADAPTATION_PLAN' | 'PUBLICATION_COMMENT' | 'KB_COMMENT_THREAD' | 'COUNTRY' | 'ADDRESS' | 'ADMIN_DIVISION' | 'GAR_VERSION' | 'PAYMENT' | 'PLATFORM_INVOICE' | 'SUBSCRIPTION' | 'SUBSCRIPTION_PLAN' | 'REGISTRATION_PROMOTION' | 'REFUND' | 'FISCAL_RECEIPT' | 'PAYMENT_METHOD' | 'ORDER' | 'PURCHASE' | 'FULFILLMENT' | 'DATA_STOCK_ITEM' | 'SHIPMENT' | 'SHIPMENT_CLAIM' | 'VEHICLE' | 'VEHICLE_TRIP' | 'DISPATCH_PLAN' | 'VEHICLE_REFUEL' | 'FLEET_COUNTER_READING' | 'MAINTENANCE_PLAN' | 'MAINTENANCE_WORK' | 'CHAIN_LINK' | 'WITHDRAWAL' | 'EXPECTED_INBOUND_PAYMENT' | 'INBOUND_TRANSFER' | 'PROMO_CODE' | 'PAID_SERVICE_OFFER' | 'PAID_SERVICE_ORDER' | 'ACHIEVEMENT' | 'ACHIEVEMENT_PROGRESS' | 'REWARD' | 'GIFT' | 'MODERATION_QUEUE' | 'MODERATION_TEMPLATE' | 'MODERATION_EXAMPLE' | 'BANNED_CONTENT' | 'INVENTORY_LOCATION' | 'INVENTORY_ITEM' | 'INVENTORY_MOVEMENT' | 'INVENTORY_MOVEMENT_LINE' | 'CATALOG_FEED' | 'SALES_CHANNEL' | 'MARKETPLACE_CATEGORY' | 'INVENTORY_RESERVATION' | 'AB_TEST' | 'USER_SEGMENT' | 'FUNNEL_DEFINITION' | 'METRIC_DEFINITION' | 'BOOKMARK' | 'BOOKMARK_COLLECTION' | 'COLLECTION_ITEM' | 'BLOGGER_PICK' | 'SOCIAL_ACCOUNT' | 'POST_SOURCE' | 'EXTERNAL_PROFILE' | 'ENTITY_SUBSCRIPTION' | 'SAVED_SEARCH' | 'FILE' | 'FILE_VERSION' | 'NOTIFICATION' | 'EMAIL_TEMPLATE' | 'OUTREACH_CAMPAIGN' | 'ADVERTISING_CAMPAIGN' | 'ADVERTISING_AD_GROUP' | 'ADVERTISING_KEYWORD' | 'ADVERTISING_NEGATIVE_KEYWORD' | 'ADVERTISING_COUNTER' | 'ADVERTISING_PRODUCT_BID' | 'ADVERTISING_AUDIENCE' | 'ADVERTISING_RULE' | 'ADVERTISING_ORD_CREATIVE' | 'OWNER_MAILING' | 'OWNER_MAILING_CHAIN' | 'OUTREACH_CONTACT' | 'OUTREACH_MAILBOX' | 'SECURITY_INCIDENT' | 'REPORT' | 'REPORT_TEMPLATE' | 'SCHEDULED_REPORT' | 'OWNER_ALERT_RULE' | 'OWNER_REPORT_SCHEDULE' | 'IMPORT_JOB' | 'SYSTEM_CONFIGURATION' | 'LEGAL_ENTITY' | 'LOOKUP_LIST' | 'LOOKUP_VALUE' | 'TRANSLATION' | 'SEARCH_SYNONYM' | 'THEME_SCHEME' | 'EXTERNAL_SERVICE' | 'RELEASE' | 'RELEASE_ENTRY' | 'API_SPECIFICATION' | 'INTEGRATION_PROVIDER' | 'ORGANIZATION_PROJECT' | 'ORGANIZATION_PROJECT_IMAGE' | 'ORGANIZATION_BRAND_CAPTION' | 'COUNTERPARTY' | 'FINANCE_WALLET' | 'FINANCE_CATEGORY' | 'FINANCE_OPERATION' | 'FINANCE_OBLIGATION' | 'FINANCE_OBJECT' | 'FINANCE_DEBT' | 'FINANCE_MATCH_RULE' | 'FINANCE_LEASE' | 'FINANCE_AGREEMENT' | 'LEAD' | 'LEAD_PIPELINE' | 'LEAD_STAGE' | 'LEAD_PARTICIPANT_ROLE' | 'LEAD_CUSTOM_FIELD' | 'LEAD_SITE_WIDGET' | 'LEAD_SPECIFICATION_LINE' | 'LEAD_RULE' | 'ASSIGNMENT_QUEUE' | 'REPLY_TEMPLATE' | 'TOUCH_SEQUENCE' | 'SPECIFICATION_TEMPLATE' | 'UTM_REQUEST' | 'CHANNEL_CONNECTION' | 'CHANNEL_CALL' | 'CHANNEL_DIALOG' | 'B2B_DOCUMENT' | 'COMMERCIAL_PROPOSAL' | 'CONTRACT' | 'DOCUMENT_SIGNATURE_REQUEST' | 'CONTRACT_TEMPLATE' | 'DOCUMENT_FORM' | 'CLOSING_BATCH' | 'DRIVE_FOLDER' | 'DRIVE_FILE' | 'DRIVE_SHARE_LINK' | 'TASK_PROJECT' | 'TASK_BOARD_COLUMN' | 'TASK' | 'TASK_CHECKLIST_ITEM' | 'TASK_LABEL' | 'TASK_TEMPLATE' | 'TASK_SPRINT' | 'CALENDAR_EVENT' | 'TIME_ENTRY' | 'SHIFT' | 'SHIFT_TYPE' | 'SHIFT_PATTERN' | 'SHIFT_ASSIGNMENT' | 'SHIFT_ABSENCE' | 'BOOKING_RESOURCE' | 'BOOKING_EXCEPTION' | 'BOOKING' | 'BOOKING_CALENDAR' | 'BOOKING_PASS' | 'BOOKING_SITE_WIDGET' | 'COMPLIANCE_RULE' | 'COMPLIANCE_ITEM' | 'TAX_PARAMETER' | 'FIXED_ASSET' | 'EMPLOYEE' | 'EMPLOYEE_LEAVE' | 'EMPLOYEE_SICK_LEAVE' | 'WORKPLACE' | 'CASH_REGISTER' | 'PATENT' | 'CIVIL_CONTRACT' | 'CIVIL_CONTRACT_ACT' | 'PAYROLL_RUN' | 'PROCUREMENT_NOTICE' | 'PROCUREMENT_SUBSCRIPTION' | 'PROCUREMENT_IMPORT_AREA' | 'PURCHASE_REQUISITION' | 'PROCUREMENT_PURCHASE' | 'PURCHASE_OFFER' | 'PURCHASE_PRICE_REQUEST' | 'PURCHASE_ORDER' | 'CONTRACT_EXECUTION' | 'EXECUTION_STAGE' | 'PURCHASE_BUDGET' | 'RECURRING_REQUISITION' | 'PRICE_AGREEMENT';
+export type EntityType = 'USER' | 'USER_PROFILE' | 'USER_SETTINGS' | 'USER_CONTACT' | 'LIST_VIEW' | 'USER_SESSION' | 'USER_CONSENT' | 'ACCOUNT_MERGE_REQUEST' | 'CONTACT_CHANGE_REQUEST' | 'CONTACT_CHANGE_REVERT' | 'API_KEY' | 'SANDBOX' | 'CLIENT_APP_AUTHORIZATION' | 'CLIENT_APP_CONNECTION' | 'DEVELOPER_APP' | 'STAFF_ROLE' | 'ORGANIZATION' | 'ORGANIZATION_MEMBER' | 'ORGANIZATION_ROLE' | 'ORGANIZATION_MEMBER_REQUEST' | 'ORGANIZATION_MEMBER_INVITATION' | 'ORGANIZATION_BRANCH' | 'ORGANIZATION_BANK_DETAILS' | 'ORGANIZATION_SIGNATORY' | 'ORGANIZATION_SEAL' | 'ORGANIZATION_EDO_BOX' | 'ORGANIZATION_DOMAIN' | 'ORGANIZATION_CERTIFICATE' | 'ORGANIZATION_DOCUMENT' | 'ORGANIZATION_VERIFICATION' | 'ORGANIZATION_VERIFICATION_DECISION' | 'OWNERSHIP_TRANSFER' | 'REGISTRY_ENTRY' | 'ADVERTISEMENT' | 'ADVERTISEMENT_IMAGE' | 'ADVERTISEMENT_VIDEO' | 'ADVERTISEMENT_MEDIA' | 'ADVERTISEMENT_DOCUMENT' | 'ADVERTISEMENT_VARIANT' | 'PACKAGE_VERSION' | 'OWNER_ATTRIBUTE_FILE' | 'PACKAGE_GIT_SOURCE' | 'REPOSITORY_TOKEN' | 'ADVERTISEMENT_REVISION' | 'ADVERTISEMENT_INSPECTION' | 'ADVERTISEMENT_INSPECTION_MEDIA' | 'PARTNER_PROFILE' | 'CATEGORY' | 'CATEGORY_ATTRIBUTE' | 'CATEGORY_COMPONENT' | 'CATEGORY_VARIANT' | 'PICTURE_VARIANT' | 'SERVICE_TILE' | 'CATALOG_ATTRIBUTE' | 'ATTRIBUTE_VALUE' | 'ATTRIBUTE_VALUE_GROUP' | 'PRODUCT_LINE' | 'MODEL' | 'MODEL_CODE' | 'MODEL_OFFER' | 'MODEL_PARTS_PROPOSAL' | 'MODEL_PART_LINK' | 'MODEL_SOURCE' | 'MODEL_SOURCE_MAPPING' | 'MODEL_BRAND_LINE' | 'MODEL_NAME_RULE' | 'MODEL_IMPORT_REVIEW' | 'BRAND_OWNERSHIP' | 'PRODUCT_CLASSIFIER_CODE' | 'PLATFORM_PROMOTION' | 'SELLER_PAGE_TEMPLATE' | 'SELLER_PROMO_CODE' | 'SHARED_CART' | 'BUNDLE' | 'BUNDLE_ITEM' | 'WEBHOOK' | 'QUESTION' | 'EXPERT_PICK' | 'INQUIRY' | 'PROPOSAL' | 'RFQ' | 'RFQ_QUOTE' | 'HIRING_RESPONSE' | 'LEASING_LEAD' | 'REVIEW' | 'RATING_FRAUD' | 'CHAT' | 'MESSAGE' | 'TICKET' | 'COMPLAINT' | 'DISPUTE' | 'DISPUTE_DECISION' | 'APPEAL' | 'KB_ARTICLE' | 'KB_CATEGORY' | 'KB_TEST' | 'KB_TEMPLATE' | 'KB_ADAPTATION_PLAN' | 'PUBLICATION_COMMENT' | 'KB_COMMENT_THREAD' | 'COUNTRY' | 'ADDRESS' | 'ADMIN_DIVISION' | 'GAR_VERSION' | 'PAYMENT' | 'PLATFORM_INVOICE' | 'SUBSCRIPTION' | 'SUBSCRIPTION_PLAN' | 'REGISTRATION_PROMOTION' | 'REFUND' | 'FISCAL_RECEIPT' | 'PAYMENT_METHOD' | 'ORDER' | 'PURCHASE' | 'FULFILLMENT' | 'DATA_STOCK_ITEM' | 'SHIPMENT' | 'SHIPMENT_CLAIM' | 'SHIPMENT_BATCH' | 'VEHICLE' | 'VEHICLE_TRIP' | 'DISPATCH_PLAN' | 'VEHICLE_REFUEL' | 'FLEET_COUNTER_READING' | 'MAINTENANCE_PLAN' | 'MAINTENANCE_WORK' | 'CHAIN_LINK' | 'WITHDRAWAL' | 'EXPECTED_INBOUND_PAYMENT' | 'INBOUND_TRANSFER' | 'PROMO_CODE' | 'PAID_SERVICE_OFFER' | 'PAID_SERVICE_ORDER' | 'ACHIEVEMENT' | 'ACHIEVEMENT_PROGRESS' | 'REWARD' | 'GIFT' | 'MODERATION_QUEUE' | 'MODERATION_TEMPLATE' | 'MODERATION_EXAMPLE' | 'BANNED_CONTENT' | 'INVENTORY_LOCATION' | 'INVENTORY_ITEM' | 'INVENTORY_MOVEMENT' | 'INVENTORY_MOVEMENT_LINE' | 'CATALOG_FEED' | 'SALES_CHANNEL' | 'MARKETPLACE_CATEGORY' | 'INVENTORY_RESERVATION' | 'AB_TEST' | 'USER_SEGMENT' | 'FUNNEL_DEFINITION' | 'METRIC_DEFINITION' | 'BOOKMARK' | 'BOOKMARK_COLLECTION' | 'COLLECTION_ITEM' | 'BLOGGER_PICK' | 'SOCIAL_ACCOUNT' | 'POST_SOURCE' | 'EXTERNAL_PROFILE' | 'ENTITY_SUBSCRIPTION' | 'SAVED_SEARCH' | 'FILE' | 'FILE_VERSION' | 'NOTIFICATION' | 'EMAIL_TEMPLATE' | 'OUTREACH_CAMPAIGN' | 'ADVERTISING_CAMPAIGN' | 'ADVERTISING_AD_GROUP' | 'ADVERTISING_KEYWORD' | 'ADVERTISING_NEGATIVE_KEYWORD' | 'ADVERTISING_COUNTER' | 'ADVERTISING_PRODUCT_BID' | 'ADVERTISING_AUDIENCE' | 'ADVERTISING_RULE' | 'ADVERTISING_ORD_CREATIVE' | 'OWNER_MAILING' | 'OWNER_MAILING_CHAIN' | 'OUTREACH_CONTACT' | 'OUTREACH_MAILBOX' | 'SECURITY_INCIDENT' | 'REPORT' | 'REPORT_TEMPLATE' | 'SCHEDULED_REPORT' | 'OWNER_ALERT_RULE' | 'OWNER_REPORT_SCHEDULE' | 'IMPORT_JOB' | 'SYSTEM_CONFIGURATION' | 'LEGAL_ENTITY' | 'LOOKUP_LIST' | 'LOOKUP_VALUE' | 'TRANSLATION' | 'SEARCH_SYNONYM' | 'THEME_SCHEME' | 'EXTERNAL_SERVICE' | 'RELEASE' | 'RELEASE_ENTRY' | 'API_SPECIFICATION' | 'INTEGRATION_PROVIDER' | 'ORGANIZATION_PROJECT' | 'ORGANIZATION_PROJECT_IMAGE' | 'ORGANIZATION_BRAND_CAPTION' | 'COUNTERPARTY' | 'FINANCE_WALLET' | 'FINANCE_CATEGORY' | 'FINANCE_OPERATION' | 'FINANCE_OBLIGATION' | 'FINANCE_OBJECT' | 'FINANCE_DEBT' | 'FINANCE_MATCH_RULE' | 'FINANCE_LEASE' | 'FINANCE_AGREEMENT' | 'LEAD' | 'LEAD_PIPELINE' | 'LEAD_STAGE' | 'LEAD_PARTICIPANT_ROLE' | 'LEAD_CUSTOM_FIELD' | 'LEAD_SITE_WIDGET' | 'LEAD_SPECIFICATION_LINE' | 'LEAD_RULE' | 'ASSIGNMENT_QUEUE' | 'REPLY_TEMPLATE' | 'TOUCH_SEQUENCE' | 'SPECIFICATION_TEMPLATE' | 'UTM_REQUEST' | 'CHANNEL_CONNECTION' | 'CHANNEL_CALL' | 'CHANNEL_DIALOG' | 'B2B_DOCUMENT' | 'COMMERCIAL_PROPOSAL' | 'CONTRACT' | 'DOCUMENT_SIGNATURE_REQUEST' | 'CONTRACT_TEMPLATE' | 'DOCUMENT_FORM' | 'CLOSING_BATCH' | 'DRIVE_FOLDER' | 'DRIVE_FILE' | 'DRIVE_SHARE_LINK' | 'TASK_PROJECT' | 'TASK_BOARD_COLUMN' | 'TASK' | 'TASK_CHECKLIST_ITEM' | 'TASK_LABEL' | 'TASK_TEMPLATE' | 'TASK_SPRINT' | 'CALENDAR_EVENT' | 'TIME_ENTRY' | 'SHIFT' | 'SHIFT_TYPE' | 'SHIFT_PATTERN' | 'SHIFT_ASSIGNMENT' | 'SHIFT_ABSENCE' | 'BOOKING_RESOURCE' | 'BOOKING_EXCEPTION' | 'BOOKING' | 'BOOKING_CALENDAR' | 'BOOKING_PASS' | 'BOOKING_SITE_WIDGET' | 'COMPLIANCE_RULE' | 'COMPLIANCE_ITEM' | 'TAX_PARAMETER' | 'FIXED_ASSET' | 'EMPLOYEE' | 'EMPLOYEE_LEAVE' | 'EMPLOYEE_SICK_LEAVE' | 'WORKPLACE' | 'CASH_REGISTER' | 'PATENT' | 'CIVIL_CONTRACT' | 'CIVIL_CONTRACT_ACT' | 'PAYROLL_RUN' | 'PROCUREMENT_NOTICE' | 'PROCUREMENT_SUBSCRIPTION' | 'PROCUREMENT_IMPORT_AREA' | 'PURCHASE_REQUISITION' | 'PROCUREMENT_PURCHASE' | 'PURCHASE_OFFER' | 'PURCHASE_PRICE_REQUEST' | 'PURCHASE_ORDER' | 'CONTRACT_EXECUTION' | 'EXECUTION_STAGE' | 'PURCHASE_BUDGET' | 'RECURRING_REQUISITION' | 'PRICE_AGREEMENT';
 
 export type ExportCompletedWebhookData = {
     exportId: string;
@@ -1121,6 +1349,8 @@ export type FileVariantDto = {
     width: number;
     height: number;
 };
+
+export type FiscalReceiptStatus = 'AWAITING' | 'PENDING' | 'REGISTERED' | 'DONE' | 'FAILED';
 
 export type FulfillmentAction = 'DISPATCH' | 'HAND_OVER' | 'DELIVER_DATA' | 'SUBMIT_TASK' | 'DELIVER_WORK' | 'REQUEST_REVISION' | 'REQUEST_EXTENSION' | 'ANSWER_EXTENSION' | 'RECEIVE' | 'CANCEL' | 'RETURN';
 
@@ -1332,7 +1562,28 @@ export type ImageSilhouetteDto = {
     spans: Array<number>;
 };
 
-export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
+export type InquiryResponseDto = {
+    id: string;
+    advertisementId: string;
+    advertisementTitle?: string;
+    advertisementNumber?: number;
+    senderId: string;
+    senderOrganizationId?: string;
+    senderName?: string;
+    receiverId?: string;
+    authorName?: string;
+    partyRole: DealRole;
+    chatId: string;
+    seats?: number;
+    status: InquiryStatus;
+    viewedAt?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type InquiryStatus = 'DRAFT' | 'ACTIVE' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN';
+
+export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'EGAIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'SMARTPRIX' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
 
 export type InvoiceReminderStage = 'BEFORE_DUE' | 'DUE' | 'OVERDUE';
 
@@ -1559,6 +1810,8 @@ export type LeadTenderDto = {
     security?: number;
 };
 
+export type LedgerJournalType = 'WALLET_TOPUP' | 'WALLET_SPEND' | 'WALLET_RELEASE' | 'REFUND' | 'TOPUP_REFUND' | 'TOPUP_REFUND_REVERSAL' | 'EARNINGS_ADJUSTMENT' | 'CREDIT_ADJUSTMENT' | 'COMMISSION' | 'COMMISSION_REVERSAL' | 'SELLER_PAYOUT' | 'SELLER_PAYOUT_REVERSAL' | 'FULFILLMENT_HOLD' | 'FULFILLMENT_SETTLE' | 'FULFILLMENT_RELEASE' | 'DELIVERY_COST' | 'DELIVERY_COST_REVERSAL' | 'DELIVERY_COST_ADJUSTMENT' | 'DELIVERY_RETURN_COST' | 'DELIVERY_COST_CHARGE' | 'ACQUIRING_FEE_CHARGE' | 'CARRIER_CLAIM_REIMBURSEMENT' | 'WITHDRAWAL_HOLD' | 'WITHDRAWAL_SETTLE' | 'WITHDRAWAL_RELEASE' | 'LOYALTY_EARN' | 'LOYALTY_SPEND' | 'REFERRAL_REWARD' | 'PARTNER_REWARD' | 'SUBMISSION_PROOF_CREDIT' | 'SUBSCRIPTION_CHARGE' | 'SANDBOX_CREDIT';
+
 export type LicenseKeyStatus = 'ACTIVE' | 'REVOKED' | 'EXPIRED';
 
 export type LicenseKeyVerificationDto = {
@@ -1633,6 +1886,38 @@ export type MergedLeadResponseDto = {
     id: string;
     number: string;
     chatId?: string;
+};
+
+export type MessageAutomation = 'RULE' | 'SECRETARY' | 'RATING';
+
+export type MessageResponseDto = {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    chatId?: string;
+    senderId?: string;
+    senderOrganizationId?: string;
+    senderName?: string;
+    senderAvatarUrl?: string;
+    messageType?: MessageType;
+    content?: string;
+    fileId?: string;
+    file?: FileDto;
+    replyToMessageId?: string;
+    replyToContent?: string;
+    contacts?: Array<VerifiedContactDto>;
+    inquiryId?: string;
+    proposalId?: string;
+    sentAt?: string;
+    editedAt?: string;
+    editableUntil?: string;
+    deletableUntil?: string;
+    anonymized: boolean;
+    read: boolean;
+    clientMessageId?: string;
+    automation?: MessageAutomation;
+    channelSubject?: string;
+    channelRecipients: Array<string>;
 };
 
 export type MessageType = 'TEXT' | 'FILE' | 'IMAGE' | 'CONTACTS' | 'PROPOSAL';
@@ -1803,6 +2088,7 @@ export type MovementResponseDto = {
     transportStorage?: VeterinaryStorage;
     receipts: Array<MovementReceiptDto>;
     veterinary: Array<MovementVeterinaryDto>;
+    egais: Array<EgaisOperationDto>;
     quantity: number;
     amount?: number;
     goodsAmount?: number;
@@ -1822,6 +2108,8 @@ export type MovementVeterinaryDto = {
     refusal?: VeterinaryRefusal;
     refusalText?: string;
 };
+
+export type OfferParty = 'SELLER' | 'BUYER' | 'PERFORMER' | 'CUSTOMER' | 'EMPLOYER' | 'APPLICANT';
 
 export type OfferType = 'PRODUCT' | 'RFQ' | 'RENT' | 'SERVICE' | 'VACANCY' | 'RESUME';
 
@@ -1988,6 +2276,17 @@ export type PageResponseDtoFulfillmentReturnResponseDto = {
     hasPrevious: boolean;
 };
 
+export type PageResponseDtoInquiryResponseDto = {
+    content: Array<InquiryResponseDto>;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalExact: boolean;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+};
+
 export type PageResponseDtoKbArticleResponseDto = {
     content: Array<KbArticleResponseDto>;
     page: number;
@@ -2021,8 +2320,41 @@ export type PageResponseDtoPositionResponseDto = {
     hasPrevious: boolean;
 };
 
+export type PageResponseDtoProposalResponseDto = {
+    content: Array<ProposalResponseDto>;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalExact: boolean;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+};
+
+export type PageResponseDtoReviewResponseDto = {
+    content: Array<ReviewResponseDto>;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalExact: boolean;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+};
+
 export type PageResponseDtoSellerAdResponseDto = {
     content: Array<SellerAdResponseDto>;
+    page: number;
+    size: number;
+    totalElements: number;
+    totalExact: boolean;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+};
+
+export type PageResponseDtoWithdrawalResponseDto = {
+    content: Array<WithdrawalResponseDto>;
     page: number;
     size: number;
     totalElements: number;
@@ -2116,6 +2448,7 @@ export type PositionResponseDto = {
     marked: boolean;
     warrantyMonths?: number;
     veterinary: boolean;
+    egaisProducts: Array<EgaisProductDto>;
     serialsMissing: boolean;
     costPrice?: number;
     stock: Array<StockLineDto>;
@@ -2134,6 +2467,26 @@ export type Proposal = {
     applicable: boolean;
 };
 
+export type ProposalResponseDto = {
+    id: string;
+    inquiryId: string;
+    senderId: string;
+    senderType: DealRole;
+    price: number;
+    variantId?: string;
+    productionDays?: number;
+    validUntil?: string;
+    terms?: string;
+    fileId?: string;
+    file?: FileDto;
+    status: ProposalStatus;
+    parentProposalId?: string;
+    createdAt: string;
+    viewedAt?: string;
+};
+
+export type ProposalStatus = 'PENDING' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+
 export type ProposalType = 'COMMERCIAL_OFFER' | 'PRICE_REQUEST';
 
 export type ProposalUpdateRequestDto = {
@@ -2147,6 +2500,8 @@ export type ProposalUpdateRequestDto = {
 export type PurchaseDelivery = 'GOODS' | 'DIGITAL' | 'REPOSITORY' | 'DATA' | 'WORK' | 'BOOKING' | 'BOOKING_PASS';
 
 export type QuantityUnit = 'PIECE' | 'KG' | 'TON' | 'METER' | 'SQUARE_METER' | 'CUBIC_METER' | 'LITER' | 'SET' | 'UNIT' | 'SEAT';
+
+export type RatingTargetType = 'USER' | 'ORGANIZATION' | 'ADVERTISEMENT' | 'MODEL' | 'MANAGER' | 'PARTNER';
 
 export type ReceiptOperation = 'SELL' | 'SELL_REFUND';
 
@@ -2175,6 +2530,10 @@ export type ReportGenerationStatus = 'PENDING' | 'GENERATING' | 'COMPLETED' | 'F
 export type RepositoryPackageDto = {
     manager: PackageManager;
     name: string;
+};
+
+export type RespondToReviewRequestDto = {
+    response: string;
 };
 
 export type ReturnCoverage = 'FULL' | 'PARTIAL' | 'NONE';
@@ -2209,6 +2568,49 @@ export type ReturnReason = 'NOT_SUITABLE' | 'ARRIVED_DEFECTIVE' | 'BROKE_IN_USE'
 export type ReturnTermsDto = {
     coverage: ReturnCoverage;
     windowDays: number;
+};
+
+export type ReviewExclusionReason = 'DEAL_NOT_COMPLETED' | 'LINKED_PARTIES' | 'SUSPECTED_MANIPULATION' | 'REPEATED_AUTHOR' | 'SERVICE_ACCOUNT' | 'UNVERIFIED_AUTHOR';
+
+export type ReviewResponseDto = {
+    id: string;
+    createdAt: string;
+    updatedAt: string;
+    targetId?: string;
+    targetType?: RatingTargetType;
+    targetName?: string;
+    advertisementId?: string;
+    advertisementTitle?: string;
+    advertisementNumber?: number;
+    variantName?: string;
+    reviewerRole?: DealRole;
+    reviewerParty?: OfferParty;
+    counterpartyParty?: OfferParty;
+    dealOutcome?: DealOutcome;
+    reviewerId?: string;
+    reviewerName?: string;
+    reviewerAvatarUrl?: string;
+    score?: number;
+    comment?: string;
+    status?: EntityStatus;
+    response?: string;
+    respondedAt?: string;
+    helpfulCount?: number;
+    markedHelpful?: boolean;
+    counted?: boolean;
+    exclusionReason?: ReviewExclusionReason;
+    photos?: Array<FileDto>;
+    productionPhotos?: Array<FileDto>;
+    productionPhotosApplicable?: boolean;
+    pendingRevision?: ReviewRevisionDto;
+};
+
+export type ReviewRevisionDto = {
+    score?: number;
+    dealOutcome?: DealOutcome;
+    comment?: string;
+    photos?: Array<FileDto>;
+    productionPhotos?: Array<FileDto>;
 };
 
 /**
@@ -2319,8 +2721,16 @@ export type SellerAdResponseDto = {
     title?: string;
     status?: EntityStatus;
     price?: number;
+    variants: Array<SellerAdVariantDto>;
     createdAt?: string;
     updatedAt?: string;
+};
+
+export type SellerAdVariantDto = {
+    id: string;
+    name?: string;
+    nameEn?: string;
+    price?: number;
 };
 
 export type SellerCatalogCategoriesResponseDto = {
@@ -2427,6 +2837,17 @@ export type SellerDataDeliveryResponseDto = {
     deliveries: Array<DataDeliveryMaskDto>;
 };
 
+export type SellerDiscountResponseDto = {
+    id: string;
+    discountType: DiscountType;
+    categoryId?: string;
+    advertisementId?: string;
+    discountPercent: number;
+    validFrom?: string;
+    validUntil?: string;
+    createdAt: string;
+};
+
 export type SellerEventResponseDto = {
     id: string;
     type: string;
@@ -2443,6 +2864,14 @@ export type SellerExportResponseDto = {
     downloadUrl?: string;
     failureReasonCode?: string;
     createdAt: string;
+};
+
+export type SellerFiscalDocumentDto = {
+    driveNumber: string;
+    documentNumber: number;
+    sign: number;
+    issuedAt: string;
+    qr?: string;
 };
 
 export type SellerLeadUpdateRequestDto = {
@@ -2490,6 +2919,101 @@ export type SellerModelSyncResultDto = {
     };
 };
 
+export type SellerPriceDto = {
+    /**
+     * Артикул объявления, если не задан идентификатор
+     */
+    sku?: string;
+    advertisementId?: string;
+    /**
+     * Вариант цены; обязателен у объявления с несколькими вариантами
+     */
+    variantId?: string;
+    price: number;
+};
+
+export type SellerPriceResultDto = {
+    sku?: string;
+    advertisementId?: string;
+    variantId?: string;
+    error?: string;
+    /**
+     * Поля отказа: что именно не приняла площадка
+     */
+    errorDetails?: {
+        [key: string]: unknown;
+    };
+};
+
+export type SellerPricesRequestDto = {
+    items: Array<SellerPriceDto>;
+};
+
+export type SellerPricesResponseDto = {
+    accepted: number;
+    updated: number;
+    failed: number;
+    results: Array<SellerPriceResultDto>;
+};
+
+export type SellerPromoCodeCreateRequestDto = {
+    code: string;
+    discountType: DiscountType;
+    categoryId?: string | null;
+    advertisementId?: string | null;
+    discountPercent: number;
+    maxUses?: number | null;
+    maxUsesPerUser?: number | null;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    isActive?: boolean | null;
+    partnerCounterpartyId?: string | null;
+};
+
+export type SellerPromoCodeResponseDto = {
+    id: string;
+    code: string;
+    discountType: DiscountType;
+    categoryId?: string;
+    advertisementId?: string;
+    discountPercent: number;
+    maxUses?: number;
+    maxUsesPerUser?: number;
+    currentUses: number;
+    validFrom?: string;
+    validUntil?: string;
+    isActive: boolean;
+    partnerCounterpartyId?: string;
+    createdAt: string;
+};
+
+export type SellerPromoCodeUpdateRequestDto = {
+    discountPercent?: number;
+    maxUses?: number | null;
+    maxUsesPerUser?: number | null;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    isActive?: boolean;
+};
+
+export type SellerReceiptItemDto = {
+    name: string;
+    quantity: number;
+    quantityUnit: QuantityUnit;
+    amount: number;
+};
+
+export type SellerReceiptKind = 'PAYMENT' | 'CLOSING' | 'REFUND';
+
+export type SellerReceiptResponseDto = {
+    id: string;
+    kind: SellerReceiptKind;
+    status: FiscalReceiptStatus;
+    items: Array<SellerReceiptItemDto>;
+    amount: number;
+    fiscalDocument?: SellerFiscalDocumentDto;
+};
+
 export type SellerRefusalDto = {
     refusal: SellerWithholdingDto;
     defect: SellerWithholdingDto;
@@ -2528,10 +3052,45 @@ export type SellerWithholdingDto = {
     acquiringFee: number;
 };
 
+export type SendMessageRequestDto = {
+    messageType: MessageType;
+    content?: string | null;
+    fileId?: string | null;
+    replyToMessageId?: string | null;
+    contactChannels?: Array<UserContactChannel> | null;
+    clientMessageId?: string | null;
+};
+
 export type SentReminder = {
     stage: InvoiceReminderStage;
     dueOn: string;
     sentAt: string;
+};
+
+export type SetAdDiscountRequestDto = {
+    discountPercent: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
+};
+
+export type SetCartDiscountRequestDto = {
+    minOrderAmount: number;
+    minOrderDiscountPercent: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
+};
+
+export type SetCategoryDiscountRequestDto = {
+    categoryId: string;
+    discountPercent: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
+};
+
+export type SetGlobalDiscountRequestDto = {
+    discountPercent: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
 };
 
 export type Signature = {
@@ -2542,6 +3101,44 @@ export type Signature = {
 };
 
 export type SignatureSide = 'SENDER' | 'COUNTERPARTY';
+
+export type StayDatesDto = {
+    startsOn: string;
+    endsOn: string;
+    guests: number;
+};
+
+export type StayNightDto = {
+    date: string;
+    nightPrice: number;
+    minNights: number;
+    maxNights?: number;
+    periodNightPrice?: number;
+    periodMinNights?: number;
+};
+
+export type StayQuoteDto = {
+    nights: number;
+    lines: Array<StayQuoteLineDto>;
+    total: number;
+    deposit?: number;
+};
+
+export type StayQuoteLineDto = {
+    kind: StayQuoteLineKind;
+    nights?: number;
+    guests?: number;
+    percent?: number;
+    nightPrice?: number;
+    amount: number;
+};
+
+export type StayQuoteLineKind = 'NIGHTS' | 'DISCOUNT' | 'EXTRA_GUESTS' | 'ONE_TIME_FEE';
+
+export type StayRefundStepDto = {
+    hoursBefore: number;
+    refundPercent: number;
+};
 
 export type StockLineDto = {
     locationId: string;
@@ -2605,6 +3202,12 @@ export type TouchResponseDto = {
     rating?: number;
 };
 
+export type UpdateBundleRequestDto = {
+    title?: string;
+    description?: string | null;
+    bundleDiscountPercent?: number;
+};
+
 export type UploadInitiateResponseDto = {
     fileId: string;
     objectKey: string;
@@ -2654,6 +3257,11 @@ export type UtmRegistrationRequestDto = {
 
 export type VatRate = 'NONE' | 'VAT_0' | 'VAT_5' | 'VAT_7' | 'VAT_10' | 'VAT_20' | 'VAT_22';
 
+export type VerifiedContactDto = {
+    channel: UserContactChannel;
+    value: string;
+};
+
 export type VeterinaryAction = 'REDEEM' | 'ISSUE' | 'WITHDRAW';
 
 export type VeterinaryRecipientDto = {
@@ -2668,9 +3276,47 @@ export type VeterinaryState = 'PREPARED' | 'WAITING' | 'DONE' | 'FAILED';
 
 export type VeterinaryStorage = 'FROZEN' | 'CHILLED' | 'COOLED' | 'VENTILATED';
 
+export type WalletBalanceResponseDto = {
+    balance: number;
+    money: number;
+    sources: {
+        [key in WalletSource]?: number;
+    };
+    currency: Currency;
+};
+
+export type WalletSource = 'CREDIT' | 'TOPUP' | 'EARNINGS';
+
 export type WaybillStage = 'LOADED' | 'CARRIER_ACCEPTED' | 'CARRIER_REJECTED' | 'RECEIVED' | 'PARTIALLY_RECEIVED' | 'CONSIGNEE_REJECTED' | 'DELIVERED' | 'PARTIALLY_DELIVERED' | 'NOT_DELIVERED';
 
 export type WebhookEventType = 'ADVERTISEMENT_CREATED' | 'ADVERTISEMENT_UPDATED' | 'ADVERTISEMENT_PUBLISHED' | 'ADVERTISEMENT_PRICE_CHANGED' | 'ADVERTISEMENT_ARCHIVED' | 'ADVERTISEMENT_DELETED' | 'ADVERTISEMENT_IMAGE_REJECTED' | 'DEAL_INQUIRY_CREATED' | 'MODERATION_APPROVED' | 'MODERATION_REJECTED' | 'CHAT_MESSAGE_SENT' | 'ORDER_PURCHASE_CREATED' | 'ORDER_PURCHASE_REVOKED' | 'ORDER_FULFILLMENT_STATUS_CHANGED' | 'ORDER_RETURN_STATUS_CHANGED' | 'DISPUTE_CREATED' | 'DISPUTE_EVIDENCE_REQUESTED' | 'DISPUTE_RESOLVED' | 'DISPUTE_FINALIZED' | 'BOOKING_CREATED' | 'BOOKING_CONFIRMED' | 'BOOKING_MOVED' | 'BOOKING_CANCELLED' | 'BOOKING_SESSION_CANCELLED' | 'LEAD_CREATED' | 'LEAD_STAGE_CHANGED' | 'LEAD_CLOSED' | 'DOCUMENT_PRICE_REQUEST_RECEIVED' | 'DOCUMENT_ORDER_RECEIVED' | 'EXPORT_COMPLETED' | 'APP_INSTALLED' | 'APP_UNINSTALLED';
+
+export type WithdrawalBankDetailsDto = {
+    bankName?: string;
+    bik?: string;
+    accountNumber?: string;
+    corrAccount?: string;
+    recipient?: string;
+    inn?: string;
+};
+
+export type WithdrawalResponseDto = {
+    id: string;
+    organizationId?: string;
+    amount: number;
+    fee: number;
+    source: WithdrawalSource;
+    status: WithdrawalStatus;
+    bankDetails: WithdrawalBankDetailsDto;
+    rejectionReason?: string;
+    processedAt?: string;
+    createdAt: string;
+    own: boolean;
+};
+
+export type WithdrawalSource = 'EARNINGS' | 'TOPUP';
+
+export type WithdrawalStatus = 'PENDING' | 'HELD' | 'APPROVED' | 'PAID' | 'REJECTED';
 
 export type WorkEntryDto = {
     id: string;
@@ -2693,6 +3339,118 @@ export type WorkExtensionDto = {
 };
 
 export type WriteOffReason = 'DEFECT' | 'SPOILAGE' | 'SHORTAGE' | 'OWN_USE' | 'OTHER';
+
+export type AdvertisementDiscountDeleteGlobalDiscountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/advertisement/seller/discounts/global';
+};
+
+export type AdvertisementDiscountDeleteGlobalDiscountResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type AdvertisementDiscountDeleteGlobalDiscountResponse = AdvertisementDiscountDeleteGlobalDiscountResponses[keyof AdvertisementDiscountDeleteGlobalDiscountResponses];
+
+export type AdvertisementDiscountPutGlobalDiscountData = {
+    body: SetGlobalDiscountRequestDto;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/advertisement/seller/discounts/global';
+};
+
+export type AdvertisementDiscountPutGlobalDiscountResponses = {
+    /**
+     * OK
+     */
+    200: SellerDiscountResponseDto;
+};
+
+export type AdvertisementDiscountPutGlobalDiscountResponse = AdvertisementDiscountPutGlobalDiscountResponses[keyof AdvertisementDiscountPutGlobalDiscountResponses];
+
+export type AdvertisementDiscountDeleteListingDiscountData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/advertisement/seller/ads/{id}/discount';
+};
+
+export type AdvertisementDiscountDeleteListingDiscountResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type AdvertisementDiscountDeleteListingDiscountResponse = AdvertisementDiscountDeleteListingDiscountResponses[keyof AdvertisementDiscountDeleteListingDiscountResponses];
+
+export type AdvertisementDiscountGetListingDiscountData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/advertisement/seller/ads/{id}/discount';
+};
+
+export type AdvertisementDiscountGetListingDiscountResponses = {
+    /**
+     * OK
+     */
+    200: SellerDiscountResponseDto;
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type AdvertisementDiscountGetListingDiscountResponse = AdvertisementDiscountGetListingDiscountResponses[keyof AdvertisementDiscountGetListingDiscountResponses];
+
+export type AdvertisementDiscountPutListingDiscountData = {
+    body: SetAdDiscountRequestDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/advertisement/seller/ads/{id}/discount';
+};
+
+export type AdvertisementDiscountPutListingDiscountResponses = {
+    /**
+     * OK
+     */
+    200: SellerDiscountResponseDto;
+};
+
+export type AdvertisementDiscountPutListingDiscountResponse = AdvertisementDiscountPutListingDiscountResponses[keyof AdvertisementDiscountPutListingDiscountResponses];
+
+export type AdvertisementDiscountCreateCategoryDiscountData = {
+    body: SetCategoryDiscountRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/rest/v1/advertisement/seller/discounts/category';
+};
+
+export type AdvertisementDiscountCreateCategoryDiscountResponses = {
+    /**
+     * OK
+     */
+    200: SellerDiscountResponseDto;
+};
+
+export type AdvertisementDiscountCreateCategoryDiscountResponse = AdvertisementDiscountCreateCategoryDiscountResponses[keyof AdvertisementDiscountCreateCategoryDiscountResponses];
 
 export type AdvertisementGetMyAdsData = {
     body?: never;
@@ -2774,6 +3532,28 @@ export type AdvertisementResolveCatalogCategoriesResponses = {
 };
 
 export type AdvertisementResolveCatalogCategoriesResponse = AdvertisementResolveCatalogCategoriesResponses[keyof AdvertisementResolveCatalogCategoriesResponses];
+
+export type AdvertisementWritePricesData = {
+    body: SellerPricesRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/rest/v1/advertisement/seller/ads/prices';
+};
+
+export type AdvertisementWritePricesResponses = {
+    /**
+     * OK
+     */
+    200: SellerPricesResponseDto;
+};
+
+export type AdvertisementWritePricesResponse = AdvertisementWritePricesResponses[keyof AdvertisementWritePricesResponses];
 
 export type AdvertisementRequestExportData = {
     body?: never;
@@ -2861,6 +3641,22 @@ export type AdvertisementGetStatsResponses = {
 
 export type AdvertisementGetStatsResponse = AdvertisementGetStatsResponses[keyof AdvertisementGetStatsResponses];
 
+export type AdvertisementDiscountListDiscountsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/advertisement/seller/discounts';
+};
+
+export type AdvertisementDiscountListDiscountsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SellerDiscountResponseDto>;
+};
+
+export type AdvertisementDiscountListDiscountsResponse = AdvertisementDiscountListDiscountsResponses[keyof AdvertisementDiscountListDiscountsResponses];
+
 export type AdvertisementGetExportData = {
     body?: never;
     path: {
@@ -2878,6 +3674,46 @@ export type AdvertisementGetExportResponses = {
 };
 
 export type AdvertisementGetExportResponse = AdvertisementGetExportResponses[keyof AdvertisementGetExportResponses];
+
+export type AdvertisementDiscountDeleteCategoryDiscountData = {
+    body?: never;
+    path: {
+        categoryId: string;
+    };
+    query?: never;
+    url: '/rest/v1/advertisement/seller/discounts/category/{categoryId}';
+};
+
+export type AdvertisementDiscountDeleteCategoryDiscountResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type AdvertisementDiscountDeleteCategoryDiscountResponse = AdvertisementDiscountDeleteCategoryDiscountResponses[keyof AdvertisementDiscountDeleteCategoryDiscountResponses];
+
+export type BankingWithdrawalGetSellerWithdrawalsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        source?: WithdrawalSource;
+        from?: string | null;
+        to?: string | null;
+        page?: number;
+        size?: number;
+    };
+    url: '/rest/v1/banking/seller/withdrawals';
+};
+
+export type BankingWithdrawalGetSellerWithdrawalsResponses = {
+    /**
+     * OK
+     */
+    200: PageResponseDtoWithdrawalResponseDto;
+};
+
+export type BankingWithdrawalGetSellerWithdrawalsResponse = BankingWithdrawalGetSellerWithdrawalsResponses[keyof BankingWithdrawalGetSellerWithdrawalsResponses];
 
 export type BookmarkCollectionMoveItemsData = {
     body: MoveCollectionItemsRequestDto;
@@ -2981,6 +3817,88 @@ export type CatalogCategoryGetAttributeValuesResponses = {
 };
 
 export type CatalogCategoryGetAttributeValuesResponse = CatalogCategoryGetAttributeValuesResponses[keyof CatalogCategoryGetAttributeValuesResponses];
+
+export type ChatChatGetSellerChatMessagesData = {
+    body?: never;
+    path: {
+        chatId: string;
+    };
+    query?: {
+        cursor?: string | null;
+    };
+    url: '/rest/v1/chat/seller/chats/{chatId}/messages';
+};
+
+export type ChatChatGetSellerChatMessagesResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageResponseDtoMessageResponseDto;
+};
+
+export type ChatChatGetSellerChatMessagesResponse = ChatChatGetSellerChatMessagesResponses[keyof ChatChatGetSellerChatMessagesResponses];
+
+export type ChatChatSendSellerChatMessageData = {
+    body: SendMessageRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        chatId: string;
+    };
+    query?: never;
+    url: '/rest/v1/chat/seller/chats/{chatId}/messages';
+};
+
+export type ChatChatSendSellerChatMessageResponses = {
+    /**
+     * Created
+     */
+    201: MessageResponseDto;
+};
+
+export type ChatChatSendSellerChatMessageResponse = ChatChatSendSellerChatMessageResponses[keyof ChatChatSendSellerChatMessageResponses];
+
+export type ChatChatReadSellerChatData = {
+    body?: never;
+    path: {
+        chatId: string;
+    };
+    query?: never;
+    url: '/rest/v1/chat/seller/chats/{chatId}/messages/read';
+};
+
+export type ChatChatReadSellerChatResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type ChatChatReadSellerChatResponse = ChatChatReadSellerChatResponses[keyof ChatChatReadSellerChatResponses];
+
+export type ChatChatGetSellerChatsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        advertisementId?: string | null;
+        unreadOnly?: boolean;
+        cursor?: string | null;
+    };
+    url: '/rest/v1/chat/seller/chats';
+};
+
+export type ChatChatGetSellerChatsResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageResponseDtoChatResponseDto;
+};
+
+export type ChatChatGetSellerChatsResponse = ChatChatGetSellerChatsResponses[keyof ChatChatGetSellerChatsResponses];
 
 export type CrmCrmLeadsData = {
     body?: never;
@@ -3349,6 +4267,120 @@ export type CustomerCareDisputeGetSellerDisputeResponses = {
 
 export type CustomerCareDisputeGetSellerDisputeResponse = CustomerCareDisputeGetSellerDisputeResponses[keyof CustomerCareDisputeGetSellerDisputeResponses];
 
+export type DealInquiryRejectSellerProposalData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        proposalId: string;
+    };
+    query?: never;
+    url: '/rest/v1/deal/seller/proposals/{proposalId}/reject';
+};
+
+export type DealInquiryRejectSellerProposalResponses = {
+    /**
+     * OK
+     */
+    200: ProposalResponseDto;
+};
+
+export type DealInquiryRejectSellerProposalResponse = DealInquiryRejectSellerProposalResponses[keyof DealInquiryRejectSellerProposalResponses];
+
+export type DealInquiryAcceptSellerProposalData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        proposalId: string;
+    };
+    query?: never;
+    url: '/rest/v1/deal/seller/proposals/{proposalId}/accept';
+};
+
+export type DealInquiryAcceptSellerProposalResponses = {
+    /**
+     * OK
+     */
+    200: ProposalResponseDto;
+};
+
+export type DealInquiryAcceptSellerProposalResponse = DealInquiryAcceptSellerProposalResponses[keyof DealInquiryAcceptSellerProposalResponses];
+
+export type DealInquiryGetSellerInquiryProposalsData = {
+    body?: never;
+    path: {
+        inquiryId: string;
+    };
+    query?: {
+        page?: number;
+        size?: number;
+    };
+    url: '/rest/v1/deal/seller/inquiries/{inquiryId}/proposals';
+};
+
+export type DealInquiryGetSellerInquiryProposalsResponses = {
+    /**
+     * OK
+     */
+    200: PageResponseDtoProposalResponseDto;
+};
+
+export type DealInquiryGetSellerInquiryProposalsResponse = DealInquiryGetSellerInquiryProposalsResponses[keyof DealInquiryGetSellerInquiryProposalsResponses];
+
+export type DealInquiryCreateSellerInquiryProposalData = {
+    body: CreateProposalRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        inquiryId: string;
+    };
+    query?: never;
+    url: '/rest/v1/deal/seller/inquiries/{inquiryId}/proposals';
+};
+
+export type DealInquiryCreateSellerInquiryProposalResponses = {
+    /**
+     * Created
+     */
+    201: ProposalResponseDto;
+};
+
+export type DealInquiryCreateSellerInquiryProposalResponse = DealInquiryCreateSellerInquiryProposalResponses[keyof DealInquiryCreateSellerInquiryProposalResponses];
+
+export type DealInquiryGetSellerInquiriesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        advertisementId?: string | null;
+        status?: Array<InquiryStatus> | null;
+        page?: number;
+        size?: number;
+    };
+    url: '/rest/v1/deal/seller/inquiries';
+};
+
+export type DealInquiryGetSellerInquiriesResponses = {
+    /**
+     * OK
+     */
+    200: PageResponseDtoInquiryResponseDto;
+};
+
+export type DealInquiryGetSellerInquiriesResponse = DealInquiryGetSellerInquiriesResponses[keyof DealInquiryGetSellerInquiriesResponses];
+
 export type DocflowIncomingAnswerPriceRequestData = {
     body: ProposalUpdateRequestDto;
     headers?: {
@@ -3496,6 +4528,42 @@ export type DocflowIncomingOrderResponses = {
 };
 
 export type DocflowIncomingOrderResponse = DocflowIncomingOrderResponses[keyof DocflowIncomingOrderResponses];
+
+export type DocflowDocumentFulfillmentDocumentsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/docflow/seller/fulfillments/{id}/documents';
+};
+
+export type DocflowDocumentFulfillmentDocumentsResponses = {
+    /**
+     * OK
+     */
+    200: Array<B2bDocumentResponseDto>;
+};
+
+export type DocflowDocumentFulfillmentDocumentsResponse = DocflowDocumentFulfillmentDocumentsResponses[keyof DocflowDocumentFulfillmentDocumentsResponses];
+
+export type DocflowDocumentPdfData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/docflow/seller/documents/{id}/pdf';
+};
+
+export type DocflowDocumentPdfResponses = {
+    /**
+     * OK
+     */
+    200: Blob | File;
+};
+
+export type DocflowDocumentPdfResponse = DocflowDocumentPdfResponses[keyof DocflowDocumentPdfResponses];
 
 export type FileFileInitiateUploadData = {
     body: SellerUploadInitiateRequestDto;
@@ -3810,6 +4878,58 @@ export type LogisticsDocumentResponses = {
 
 export type LogisticsDocumentResponse = LogisticsDocumentResponses[keyof LogisticsDocumentResponses];
 
+export type OrderPromotionDeleteCartRuleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/discounts/cart';
+};
+
+export type OrderPromotionDeleteCartRuleResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type OrderPromotionDeleteCartRuleResponse = OrderPromotionDeleteCartRuleResponses[keyof OrderPromotionDeleteCartRuleResponses];
+
+export type OrderPromotionGetCartRuleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/discounts/cart';
+};
+
+export type OrderPromotionGetCartRuleResponses = {
+    /**
+     * OK
+     */
+    200: CartDiscountResponseDto;
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type OrderPromotionGetCartRuleResponse = OrderPromotionGetCartRuleResponses[keyof OrderPromotionGetCartRuleResponses];
+
+export type OrderPromotionPutCartRuleData = {
+    body: SetCartDiscountRequestDto;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/discounts/cart';
+};
+
+export type OrderPromotionPutCartRuleResponses = {
+    /**
+     * OK
+     */
+    200: CartDiscountResponseDto;
+};
+
+export type OrderPromotionPutCartRuleResponse = OrderPromotionPutCartRuleResponses[keyof OrderPromotionPutCartRuleResponses];
+
 export type OrderSandboxOrderCreateSandboxOrderData = {
     body: SandboxOrderRequestDto;
     headers?: {
@@ -3879,6 +4999,44 @@ export type OrderReturnDecideSellerReturnResponses = {
 };
 
 export type OrderReturnDecideSellerReturnResponse = OrderReturnDecideSellerReturnResponses[keyof OrderReturnDecideSellerReturnResponses];
+
+export type OrderPromotionListPromoCodesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/promo-codes';
+};
+
+export type OrderPromotionListPromoCodesResponses = {
+    /**
+     * OK
+     */
+    200: Array<SellerPromoCodeResponseDto>;
+};
+
+export type OrderPromotionListPromoCodesResponse = OrderPromotionListPromoCodesResponses[keyof OrderPromotionListPromoCodesResponses];
+
+export type OrderPromotionCreateSellerPromoCodeData = {
+    body: SellerPromoCodeCreateRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/promo-codes';
+};
+
+export type OrderPromotionCreateSellerPromoCodeResponses = {
+    /**
+     * Created
+     */
+    201: SellerPromoCodeResponseDto;
+};
+
+export type OrderPromotionCreateSellerPromoCodeResponse = OrderPromotionCreateSellerPromoCodeResponses[keyof OrderPromotionCreateSellerPromoCodeResponses];
 
 export type OrderFulfillmentHandOverData = {
     body: HandOverFulfillmentRequestDto;
@@ -3992,6 +5150,116 @@ export type OrderFulfillmentExportRequestResponses = {
 
 export type OrderFulfillmentExportRequestResponse = OrderFulfillmentExportRequestResponses[keyof OrderFulfillmentExportRequestResponses];
 
+export type OrderPromotionListSellerBundlesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/bundles';
+};
+
+export type OrderPromotionListSellerBundlesResponses = {
+    /**
+     * OK
+     */
+    200: Array<BundleResponseDto>;
+};
+
+export type OrderPromotionListSellerBundlesResponse = OrderPromotionListSellerBundlesResponses[keyof OrderPromotionListSellerBundlesResponses];
+
+export type OrderPromotionCreateSellerBundleData = {
+    body: CreateBundleRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/rest/v1/order/seller/bundles';
+};
+
+export type OrderPromotionCreateSellerBundleResponses = {
+    /**
+     * Created
+     */
+    201: BundleDetailResponseDto;
+};
+
+export type OrderPromotionCreateSellerBundleResponse = OrderPromotionCreateSellerBundleResponses[keyof OrderPromotionCreateSellerBundleResponses];
+
+export type OrderPromotionPublishSellerBundleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}/publish';
+};
+
+export type OrderPromotionPublishSellerBundleResponses = {
+    /**
+     * OK
+     */
+    200: BundleDetailResponseDto;
+};
+
+export type OrderPromotionPublishSellerBundleResponse = OrderPromotionPublishSellerBundleResponses[keyof OrderPromotionPublishSellerBundleResponses];
+
+export type OrderPromotionAddSellerBundleItemData = {
+    body: AddBundleItemRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}/items';
+};
+
+export type OrderPromotionAddSellerBundleItemResponses = {
+    /**
+     * OK
+     */
+    200: BundleDetailResponseDto;
+};
+
+export type OrderPromotionAddSellerBundleItemResponse = OrderPromotionAddSellerBundleItemResponses[keyof OrderPromotionAddSellerBundleItemResponses];
+
+export type OrderPromotionArchiveSellerBundleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}/archive';
+};
+
+export type OrderPromotionArchiveSellerBundleResponses = {
+    /**
+     * OK
+     */
+    200: BundleDetailResponseDto;
+};
+
+export type OrderPromotionArchiveSellerBundleResponse = OrderPromotionArchiveSellerBundleResponses[keyof OrderPromotionArchiveSellerBundleResponses];
+
 export type OrderLicenseKeyVerifyData = {
     body: LicenseKeyVerifyRequestDto;
     path?: never;
@@ -4007,6 +5275,96 @@ export type OrderLicenseKeyVerifyResponses = {
 };
 
 export type OrderLicenseKeyVerifyResponse = OrderLicenseKeyVerifyResponses[keyof OrderLicenseKeyVerifyResponses];
+
+export type OrderPromotionDeleteSellerPromoCodeData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/promo-codes/{id}';
+};
+
+export type OrderPromotionDeleteSellerPromoCodeResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type OrderPromotionDeleteSellerPromoCodeResponse = OrderPromotionDeleteSellerPromoCodeResponses[keyof OrderPromotionDeleteSellerPromoCodeResponses];
+
+export type OrderPromotionPatchSellerPromoCodeData = {
+    body?: SellerPromoCodeUpdateRequestDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/promo-codes/{id}';
+};
+
+export type OrderPromotionPatchSellerPromoCodeResponses = {
+    /**
+     * OK
+     */
+    200: SellerPromoCodeResponseDto;
+};
+
+export type OrderPromotionPatchSellerPromoCodeResponse = OrderPromotionPatchSellerPromoCodeResponses[keyof OrderPromotionPatchSellerPromoCodeResponses];
+
+export type OrderPromotionDeleteSellerBundleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}';
+};
+
+export type OrderPromotionDeleteSellerBundleResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type OrderPromotionDeleteSellerBundleResponse = OrderPromotionDeleteSellerBundleResponses[keyof OrderPromotionDeleteSellerBundleResponses];
+
+export type OrderPromotionGetSellerBundleData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}';
+};
+
+export type OrderPromotionGetSellerBundleResponses = {
+    /**
+     * OK
+     */
+    200: BundleDetailResponseDto;
+};
+
+export type OrderPromotionGetSellerBundleResponse = OrderPromotionGetSellerBundleResponses[keyof OrderPromotionGetSellerBundleResponses];
+
+export type OrderPromotionPatchSellerBundleData = {
+    body?: UpdateBundleRequestDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}';
+};
+
+export type OrderPromotionPatchSellerBundleResponses = {
+    /**
+     * OK
+     */
+    200: BundleDetailResponseDto;
+};
+
+export type OrderPromotionPatchSellerBundleResponse = OrderPromotionPatchSellerBundleResponses[keyof OrderPromotionPatchSellerBundleResponses];
 
 export type OrderReturnListReturnsData = {
     body?: never;
@@ -4108,6 +5466,141 @@ export type OrderFulfillmentExportGetResponses = {
 
 export type OrderFulfillmentExportGetResponse = OrderFulfillmentExportGetResponses[keyof OrderFulfillmentExportGetResponses];
 
+export type OrderPromotionDeleteSellerBundleItemData = {
+    body?: never;
+    path: {
+        id: string;
+        advertisementId: string;
+    };
+    query?: never;
+    url: '/rest/v1/order/seller/bundles/{id}/items/{advertisementId}';
+};
+
+export type OrderPromotionDeleteSellerBundleItemResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type OrderPromotionDeleteSellerBundleItemResponse = OrderPromotionDeleteSellerBundleItemResponses[keyof OrderPromotionDeleteSellerBundleItemResponses];
+
+export type PaymentWalletGetSellerEarningsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string | null;
+        to?: string | null;
+        cursor?: string | null;
+    };
+    url: '/rest/v1/payment/seller/wallet/earnings';
+};
+
+export type PaymentWalletGetSellerEarningsResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageResponseDtoEarningsMovementResponseDto;
+};
+
+export type PaymentWalletGetSellerEarningsResponse = PaymentWalletGetSellerEarningsResponses[keyof PaymentWalletGetSellerEarningsResponses];
+
+export type PaymentWalletGetSellerBalanceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/payment/seller/wallet/balance';
+};
+
+export type PaymentWalletGetSellerBalanceResponses = {
+    /**
+     * OK
+     */
+    200: WalletBalanceResponseDto;
+};
+
+export type PaymentWalletGetSellerBalanceResponse = PaymentWalletGetSellerBalanceResponses[keyof PaymentWalletGetSellerBalanceResponses];
+
+export type PaymentReceiptGetFulfillmentReceiptsData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/payment/seller/fulfillments/{id}/receipts';
+};
+
+export type PaymentReceiptGetFulfillmentReceiptsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SellerReceiptResponseDto>;
+};
+
+export type PaymentReceiptGetFulfillmentReceiptsResponse = PaymentReceiptGetFulfillmentReceiptsResponses[keyof PaymentReceiptGetFulfillmentReceiptsResponses];
+
+export type RatingReviewReplyToSellerReviewData = {
+    body: RespondToReviewRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/rating/seller/reviews/{id}/reply';
+};
+
+export type RatingReviewReplyToSellerReviewResponses = {
+    /**
+     * OK
+     */
+    200: ReviewResponseDto;
+};
+
+export type RatingReviewReplyToSellerReviewResponse = RatingReviewReplyToSellerReviewResponses[keyof RatingReviewReplyToSellerReviewResponses];
+
+export type RatingReviewGetSellerReviewsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        unanswered?: boolean;
+        page?: number;
+        size?: number;
+    };
+    url: '/rest/v1/rating/seller/reviews';
+};
+
+export type RatingReviewGetSellerReviewsResponses = {
+    /**
+     * OK
+     */
+    200: PageResponseDtoReviewResponseDto;
+};
+
+export type RatingReviewGetSellerReviewsResponse = RatingReviewGetSellerReviewsResponses[keyof RatingReviewGetSellerReviewsResponses];
+
+export type TaskBookingCloseDaysData = {
+    body: BookingClosedDaysRequestDto;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/rest/v1/task/seller/booking/resources/{id}/closed-days';
+};
+
+export type TaskBookingCloseDaysResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TaskBookingCloseDaysResponse = TaskBookingCloseDaysResponses[keyof TaskBookingCloseDaysResponses];
+
 export type TaskBookingVisitSlotsData = {
     body: BookingVisitPeriodRequestDto;
     path?: never;
@@ -4123,6 +5616,22 @@ export type TaskBookingVisitSlotsResponses = {
 };
 
 export type TaskBookingVisitSlotsResponse = TaskBookingVisitSlotsResponses[keyof TaskBookingVisitSlotsResponses];
+
+export type TaskBookingStayQuotesData = {
+    body: BookingStayQuotesRequestDto;
+    path?: never;
+    query?: never;
+    url: '/rest/v1/task/seller/booking/stay-quotes';
+};
+
+export type TaskBookingStayQuotesResponses = {
+    /**
+     * OK
+     */
+    200: Array<BookingStayQuoteResponseDto>;
+};
+
+export type TaskBookingStayQuotesResponse = TaskBookingStayQuotesResponses[keyof TaskBookingStayQuotesResponses];
 
 export type TaskBookingCancelSessionData = {
     body?: never;
@@ -4327,6 +5836,26 @@ export type TaskBookingBookVisitResponses = {
 };
 
 export type TaskBookingBookVisitResponse = TaskBookingBookVisitResponses[keyof TaskBookingBookVisitResponses];
+
+export type TaskBookingStayDaysData = {
+    body?: never;
+    path?: never;
+    query: {
+        advertisementId: string;
+        from: string;
+        to: string;
+    };
+    url: '/rest/v1/task/seller/booking/stay-days';
+};
+
+export type TaskBookingStayDaysResponses = {
+    /**
+     * OK
+     */
+    200: BookingDeskStayDaysResponseDto;
+};
+
+export type TaskBookingStayDaysResponse = TaskBookingStayDaysResponses[keyof TaskBookingStayDaysResponses];
 
 export type TaskBookingSlotsData = {
     body?: never;
