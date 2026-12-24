@@ -27,6 +27,7 @@ const URL_REQUIRED = 'URL_REQUIRED';
 
 export class ItemBuilder {
   build(record: ItemRecord, mapping: CatalogMapping): Item {
+    const read = new Date();
     const key = record.key();
     const payload: Record<string, unknown> = {};
     for (const [field, path] of Object.entries(mapping.fields ?? {})) {
@@ -35,7 +36,7 @@ export class ItemBuilder {
     }
     const sku = String(payload['sku'] ?? '');
     try {
-      return item(record, mapping, key, sku, payload);
+      return item(record, mapping, key, sku, payload, read);
     } catch (failure) {
       if (!(failure instanceof ItemFailure)) throw failure;
       return { key, sku, payload: payload as SellerCatalogItemDto, fingerprint: '', failure };
@@ -49,6 +50,7 @@ function item(
   key: string,
   sku: string,
   payload: Record<string, unknown>,
+  read: Date,
 ): Item {
   const categoryId = text(valueAt(record, mapping.category));
   if (categoryId !== undefined) payload['categoryId'] = categoryId;
@@ -65,6 +67,8 @@ function item(
   const variants = (mapping.variants ?? []).flatMap((variant) => {
     const price = fieldValue('price', valueAt(record, variant.price));
     if (price === undefined) return [];
+    const quantity = fieldValue('quantity', valueAt(record, variant.quantity));
+    const stockTracked = fieldValue('stockTracked', valueAt(record, variant.stockTracked));
     const fileUrls = media(record, variant.files);
     const updateMonths = fieldValue('updateMonths', valueAt(record, variant.updateMonths));
     const imageUrl = media(record, variant.image)[0];
@@ -72,6 +76,9 @@ function item(
       {
         name: variant.name,
         price,
+        ...(quantity === undefined ? {} : { quantity }),
+        ...(stockTracked === undefined ? {} : { stockTracked }),
+        ...(variant.attributes === undefined ? {} : { attributes: variant.attributes }),
         includes3dModel: variant.includes3dModel ?? false,
         ...(fileUrls.length > 0 ? { fileUrls } : {}),
         ...(updateMonths === undefined ? {} : { updateMonths }),
@@ -115,10 +122,15 @@ function item(
   const repositoryUrl = text(valueAt(record, mapping.package?.git));
   if (repositoryUrl !== undefined) payload['packageGitSource'] = { repositoryUrl };
 
-  if (variants.length > 0) payload['variants'] = variants;
+  if (mapping.variants !== undefined) payload['variants'] = variants;
 
-  const fingerprint = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
-  return { key, sku, payload: payload as SellerCatalogItemDto, fingerprint };
+  const { quantityAt, ...content } = payload;
+  const fingerprint = createHash('sha256').update(JSON.stringify(content)).digest('hex');
+  // OTO-CLI-0172
+  if ([content, ...variants].some((holder) => 'quantity' in holder || 'stockTracked' in holder)) {
+    content['quantityAt'] = quantityAt ?? read.toISOString();
+  }
+  return { key, sku, payload: content as SellerCatalogItemDto, fingerprint };
 }
 
 function valueAt(record: ItemRecord, path: string | undefined): unknown {
@@ -147,6 +159,7 @@ function levels(value: unknown): string[] {
 function fieldValue(field: string, value: unknown): unknown {
   if (value === null || value === undefined) return undefined;
   if (typeof value === 'boolean' || typeof value === 'number') return value;
+  if (value instanceof Date) return value.toISOString();
   const textValue = String(value);
   if (!NUMERIC_FIELDS.has(field)) return textValue;
   if (textValue === '') return undefined;

@@ -8,6 +8,9 @@ export interface ItemRecord {
 export interface VariantMapping {
   readonly name: string;
   readonly price: string;
+  readonly quantity?: string;
+  readonly stockTracked?: string;
+  readonly attributes?: Readonly<Record<string, string>>;
   readonly files?: string;
   readonly updateMonths?: string;
   readonly image?: string;

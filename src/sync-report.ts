@@ -13,6 +13,24 @@ export interface SyncGitSource {
   readonly source: PackageGitSourceDto;
 }
 
+export interface SyncUnknownAttributes {
+  readonly catalog: string;
+  readonly sku: string;
+  readonly attributes: readonly string[];
+}
+
+export interface SyncUnknownBrand {
+  readonly catalog: string;
+  readonly sku: string;
+  readonly brand: string;
+}
+
+export interface SyncUnsupportedModel {
+  readonly catalog: string;
+  readonly sku: string;
+  readonly url: string;
+}
+
 export class SyncReport {
   created = 0;
   updated = 0;
@@ -20,6 +38,9 @@ export class SyncReport {
   archived = 0;
   readonly failures: SyncFailure[] = [];
   readonly gitSources: SyncGitSource[] = [];
+  readonly unknownAttributes: SyncUnknownAttributes[] = [];
+  readonly unknownBrands: SyncUnknownBrand[] = [];
+  readonly unsupportedModels: SyncUnsupportedModel[] = [];
 
   fail(catalog: string, sku: string, error: string, details: Record<string, unknown> | null): void {
     this.failures.push({ catalog, sku, error, details: details ?? {} });
@@ -27,5 +48,17 @@ export class SyncReport {
 
   gitSource(catalog: string, sku: string, source: PackageGitSourceDto): void {
     this.gitSources.push({ catalog, sku, source });
+  }
+
+  unknown(catalog: string, sku: string, attributes: readonly string[]): void {
+    this.unknownAttributes.push({ catalog, sku, attributes });
+  }
+
+  unknownBrand(catalog: string, sku: string, brand: string): void {
+    this.unknownBrands.push({ catalog, sku, brand });
+  }
+
+  unsupportedModel(catalog: string, sku: string, url: string): void {
+    this.unsupportedModels.push({ catalog, sku, url });
   }
 }

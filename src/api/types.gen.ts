@@ -139,6 +139,8 @@ export type AttachmentResponseDto = {
 
 export type AttributeDataType = 'TEXT' | 'NUMBER' | 'SELECT' | 'MULTISELECT' | 'BOOLEAN' | 'DATE' | 'FILE' | 'URL';
 
+export type AttributePairForm = 'RANGE' | 'SIZE';
+
 export type AttributeSemanticRole = 'BRAND' | 'MODEL' | 'CONDITION' | 'CONDITION_REASON' | 'MANUFACTURE_YEAR' | 'OPERATING_HOURS' | 'MILEAGE' | 'VIN' | 'ORIGIN_COUNTRY' | 'KIND' | 'FILE_FORMAT' | 'FILE_KIND' | 'WARRANTY';
 
 export type AttributeValueDto = {
@@ -861,6 +863,7 @@ export type ChatResponseDto = {
     pinned: boolean;
     pinnable: boolean;
     removable: boolean;
+    notifiable: boolean;
 };
 
 export type ChatType = 'USER_TO_USER' | 'ORGANIZATION' | 'DISPUTE' | 'CHANNEL' | 'SECRETARY';
@@ -1380,7 +1383,7 @@ export type FiscalReceiptStatus = 'AWAITING' | 'PENDING' | 'REGISTERED' | 'DONE'
 
 export type FulfillmentAction = 'DISPATCH' | 'HAND_OVER' | 'DELIVER_DATA' | 'SUBMIT_TASK' | 'DELIVER_WORK' | 'REQUEST_REVISION' | 'REQUEST_EXTENSION' | 'ANSWER_EXTENSION' | 'RECEIVE' | 'CANCEL' | 'RETURN' | 'CLAIM_RETURN' | 'OPEN_DISPUTE';
 
-export type FulfillmentCancellationCause = 'PAYMENT_REFUSED' | 'PICKUP_EXPIRED' | 'BOOKING_PASS_WITHDRAWN';
+export type FulfillmentCancellationCause = 'PAYMENT_REFUSED' | 'PICKUP_EXPIRED' | 'BOOKING_PASS_WITHDRAWN' | 'BOOKING_CANCELLED' | 'SHIPMENT_RETURNED' | 'SHIPMENT_LOST';
 
 export type FulfillmentExportRequestDto = {
     organizationId?: string | null;
@@ -1609,7 +1612,7 @@ export type InquiryResponseDto = {
 
 export type InquiryStatus = 'DRAFT' | 'ACTIVE' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN';
 
-export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'EGAIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'PECOM' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'SMARTPRIX' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
+export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'EGAIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'RUSTORE_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'PECOM' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'SMARTPRIX' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
 
 export type InvoiceReminderStage = 'BEFORE_DUE' | 'DUE' | 'OVERDUE';
 
@@ -1754,7 +1757,7 @@ export type LeadParticipantResponseDto = {
 
 export type LeadResponseDto = {
     id: string;
-    organizationId: string;
+    organizationId?: string;
     number: string;
     source: LeadSource;
     sourceEntityId?: string;
@@ -1780,7 +1783,7 @@ export type LeadResponseDto = {
     contactPhone?: string;
     contactEmail?: string;
     chatId?: string;
-    messageCount: number;
+    messageCount?: number;
     amount?: number;
     state: LeadState;
     outcome?: DealOutcome;
@@ -1886,6 +1889,15 @@ export type ListingAttributeDto = {
     semanticRole?: AttributeSemanticRole;
     valueHints?: Array<ListingValueHintDto>;
     attributeType?: AttributeDataType;
+    pair?: ListingAttributePairDto;
+};
+
+export type ListingAttributePairDto = {
+    firstKey: string;
+    secondKey: string;
+    label: string;
+    labelEn?: string;
+    form: AttributePairForm;
 };
 
 export type ListingValueHintDto = {
@@ -2629,6 +2641,7 @@ export type ReviewResponseDto = {
     status?: EntityStatus;
     response?: string;
     respondedAt?: string;
+    respondable?: boolean;
     helpfulCount?: number;
     markedHelpful?: boolean;
     counted?: boolean;
@@ -2742,6 +2755,7 @@ export type SellerAdRequestDto = {
     title: string;
     description?: string | null;
     price?: number | null;
+    priceUnit?: PriceUnit | null;
     categoryId: string;
     offerType: OfferType;
 };
@@ -2750,6 +2764,7 @@ export type SellerAdRequestDtoPatch = {
     title?: string;
     description?: string | null;
     price?: number | null;
+    priceUnit?: PriceUnit | null;
     categoryId?: string;
     offerType?: OfferType;
 };
@@ -2759,6 +2774,7 @@ export type SellerAdResponseDto = {
     title?: string;
     status?: EntityStatus;
     price?: number;
+    priceUnit?: PriceUnit;
     variants: Array<SellerAdVariantDto>;
     createdAt?: string;
     updatedAt?: string;
@@ -2779,6 +2795,10 @@ export type SellerCatalogCategoryResultDto = {
     sku?: string;
     categoryId?: string;
     error?: string;
+    /**
+     * Причина отказа языком запроса
+     */
+    errorText?: string;
     /**
      * Поля отказа: что именно не приняла площадка
      */
@@ -2809,6 +2829,14 @@ export type SellerCatalogItemDto = {
      */
     unit?: string;
     quantity?: number;
+    /**
+     * false — товар без учёта остатка: в наличии до снятия, quantity не читается; присланное позже quantity возвращает учёт
+     */
+    stockTracked?: boolean;
+    /**
+     * Момент, на который прочитан остаток позиции и её вариантов, без него — приём запроса: продажи платформы до момента в остатке учтены, после — вычитаются
+     */
+    quantityAt?: string;
     attributes?: {
         [key: string]: string;
     };
@@ -2846,11 +2874,27 @@ export type SellerCatalogSyncResultDto = {
     created: boolean;
     error?: string;
     /**
+     * Причина отказа языком запроса
+     */
+    errorText?: string;
+    /**
      * Поля отказа: что именно не приняла площадка
      */
     errorDetails?: {
         [key: string]: unknown;
     };
+    /**
+     * Характеристики позиции и вариантов, которых у категории нет: значения не записаны
+     */
+    unknownAttributes?: Array<string>;
+    /**
+     * Бренд позиции, который не записан: у категории нет характеристики бренда либо такого значения в её словаре
+     */
+    unknownBrand?: string;
+    /**
+     * Адрес 3D-модели позиции, который не записан: у категории объявления 3D-модели нет
+     */
+    unsupportedModel3dUrl?: string;
     packageGitSource?: PackageGitSourceDto;
 };
 
@@ -2858,6 +2902,14 @@ export type SellerCatalogVariantDto = {
     name: string;
     price?: number;
     priceUnit?: PriceUnit;
+    /**
+     * Остаток варианта на момент quantityAt позиции, без него у всех вариантов продаётся остаток позиции
+     */
+    quantity?: number;
+    /**
+     * false — вариант без учёта остатка: в наличии до снятия, quantity не читается; присланное позже quantity возвращает учёт
+     */
+    stockTracked?: boolean;
     attributes?: {
         [key: string]: string;
     };
@@ -2952,6 +3004,13 @@ export type SellerModelSyncResultDto = {
     modelNodeId?: string;
     created: boolean;
     error?: string;
+    /**
+     * Причина отказа языком запроса
+     */
+    errorText?: string;
+    /**
+     * Поля отказа: что именно не приняла площадка
+     */
     errorDetails?: {
         [key: string]: unknown;
     };
@@ -2975,6 +3034,10 @@ export type SellerPriceResultDto = {
     advertisementId?: string;
     variantId?: string;
     error?: string;
+    /**
+     * Причина отказа языком запроса
+     */
+    errorText?: string;
     /**
      * Поля отказа: что именно не приняла площадка
      */
@@ -3322,6 +3385,7 @@ export type WalletBalanceResponseDto = {
     sources: {
         [key in WalletSource]?: number;
     };
+    awaiting: number;
     currency: Currency;
 };
 

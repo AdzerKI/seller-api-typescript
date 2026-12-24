@@ -13,6 +13,15 @@ export interface SyncOptions {
   readonly full?: boolean;
 }
 
+function moved(previous: ItemState | undefined, advertisementId: string | null): previous is ItemState {
+  return (
+    previous !== undefined &&
+    previous.advertisementId !== null &&
+    advertisementId !== null &&
+    previous.advertisementId !== advertisementId
+  );
+}
+
 export class Synchronizer {
   readonly #client: SellerApiClient;
   readonly #store: ItemStore;
@@ -38,7 +47,8 @@ export class Synchronizer {
   }
 
   async #catalog(name: string, catalog: CatalogSource, full: boolean, report: SyncReport) {
-    const known = new Map(await this.#store.load(name));
+    const registered = await this.#store.load(name);
+    const known = new Map(registered);
     const mapping = catalog.mapping();
     const seen = new Set<string>();
     let pending: Item[] = [];
@@ -62,16 +72,42 @@ export class Synchronizer {
     }
     if (pending.length > 0) await this.#send(name, pending, known, report);
 
-    const gone = [...known.values()].filter((state) => !seen.has(state.key));
-    if (gone.length === 0) return;
-    for (const state of gone) {
-      if (state.advertisementId !== null) await this.#archive(state.advertisementId);
-    }
-    await this.#store.delete(
+    const states = [...known.values()];
+    await this.#release(
       name,
+      registered,
+      states.filter((state) => seen.has(state.key)),
+      states.filter((state) => !seen.has(state.key)),
+      report,
+    );
+  }
+
+  // OTO-CLI-0009, OTO-CLI-0175
+  async #release(
+    catalog: string,
+    registered: ReadonlyMap<string, ItemState>,
+    kept: readonly ItemState[],
+    gone: readonly ItemState[],
+    report: SyncReport,
+  ) {
+    const replaced = kept.flatMap((state) => {
+      const previous = registered.get(state.key);
+      return moved(previous, state.advertisementId) ? [{ previous, state }] : [];
+    });
+    const held = new Set(kept.flatMap(({ advertisementId }) => advertisementId ?? []));
+    const released = new Set(
+      [...replaced.map(({ previous }) => previous), ...gone].flatMap(({ advertisementId }) => advertisementId ?? []),
+    );
+    for (const id of released) {
+      if (!held.has(id)) await this.#archive(id);
+    }
+    for (const { state } of replaced) await this.#store.save(catalog, state);
+    if (gone.length === 0) return;
+    await this.#store.delete(
+      catalog,
       gone.map((state) => state.key),
     );
-    report.archived += gone.length;
+    report.archived += gone.filter(({ advertisementId }) => advertisementId === null || !held.has(advertisementId)).length;
   }
 
   async #send(catalog: string, items: Item[], known: Map<string, ItemState>, report: SyncReport) {
@@ -116,12 +152,9 @@ export class Synchronizer {
     const state = known.get(item.key);
     const advertisementId = result.advertisementId ?? null;
     const previous = state?.advertisementId ?? null;
-    if (advertisementId !== null && previous !== null && previous !== advertisementId) {
-      await this.#archive(previous);
-    }
     const error = result.error ?? null;
     const details = error === null ? null : (result.errorDetails ?? null);
-    await this.#save(catalog, known, {
+    const current: ItemState = {
       key: item.key,
       sku: item.sku,
       advertisementId: advertisementId ?? previous,
@@ -129,8 +162,14 @@ export class Synchronizer {
       error,
       errorDetails: details,
       syncedAt: error === null ? new Date() : (state?.syncedAt ?? null),
-    });
+    };
+    // OTO-CLI-0175
+    if (moved(state, advertisementId)) known.set(item.key, current);
+    else await this.#save(catalog, known, current);
     if (result.packageGitSource !== undefined) report.gitSource(catalog, item.sku, result.packageGitSource);
+    if (result.unknownAttributes !== undefined) report.unknown(catalog, item.sku, result.unknownAttributes);
+    if (result.unknownBrand !== undefined) report.unknownBrand(catalog, item.sku, result.unknownBrand);
+    if (result.unsupportedModel3dUrl !== undefined) report.unsupportedModel(catalog, item.sku, result.unsupportedModel3dUrl);
     if (error !== null) report.fail(catalog, item.sku, error, details);
     else if (result.created) report.created++;
     else report.updated++;
