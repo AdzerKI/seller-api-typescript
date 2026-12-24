@@ -1,6 +1,6 @@
 {
   "name": "@opotopo/seller-api",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Клиент Seller API Опотопо на TypeScript: операции Seller API с типами и синхронизация позиций каталога",
   "license": "MIT",
   "keywords": [

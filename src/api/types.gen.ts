@@ -64,7 +64,7 @@ export type AdvertisementUpdatedWebhookData = {
     advertisementNumber?: number;
 };
 
-export type AgentScope = 'ADS_READ' | 'ADS_WRITE' | 'COLLECTIONS' | 'MODELS' | 'INVENTORY' | 'ORDERS' | 'MESSAGES' | 'FINANCE' | 'TASKS' | 'BOOKING' | 'CRM' | 'DEALS' | 'DOCUMENTS' | 'SHIPMENTS' | 'ACCOUNTING' | 'TENDERS' | 'PURCHASING' | 'DRIVE' | 'ANALYTICS' | 'SALES_CHANNELS' | 'ADVERTISING' | 'PARTNERSHIP' | 'PUBLICATIONS' | 'EGAIS' | 'WEBHOOKS';
+export type AgentScope = 'ADS_READ' | 'ADS_WRITE' | 'COLLECTIONS' | 'MODELS' | 'INVENTORY' | 'ORDERS' | 'MESSAGES' | 'FINANCE' | 'TASKS' | 'BOOKING' | 'CRM' | 'DEALS' | 'DOCUMENTS' | 'SHIPMENTS' | 'FLEET' | 'ACCOUNTING' | 'TENDERS' | 'PRODUCTION' | 'PURCHASING' | 'DRIVE' | 'ANALYTICS' | 'SALES_CHANNELS' | 'ADVERTISING' | 'PARTNERSHIP' | 'PUBLICATIONS' | 'KNOWLEDGE' | 'EGAIS' | 'WEBHOOKS';
 
 export type ApiKeyWebhookRequestDto = {
     url: string;
@@ -139,7 +139,7 @@ export type AttachmentResponseDto = {
 
 export type AttributeDataType = 'TEXT' | 'NUMBER' | 'SELECT' | 'MULTISELECT' | 'BOOLEAN' | 'DATE' | 'FILE' | 'URL';
 
-export type AttributeSemanticRole = 'BRAND' | 'MODEL' | 'CONDITION' | 'CONDITION_REASON' | 'MANUFACTURE_YEAR' | 'OPERATING_HOURS' | 'ORIGIN_COUNTRY' | 'KIND' | 'FILE_FORMAT' | 'FILE_KIND' | 'WARRANTY';
+export type AttributeSemanticRole = 'BRAND' | 'MODEL' | 'CONDITION' | 'CONDITION_REASON' | 'MANUFACTURE_YEAR' | 'OPERATING_HOURS' | 'MILEAGE' | 'VIN' | 'ORIGIN_COUNTRY' | 'KIND' | 'FILE_FORMAT' | 'FILE_KIND' | 'WARRANTY';
 
 export type AttributeValueDto = {
     id: string;
@@ -185,6 +185,7 @@ export type B2bDocumentLineItem = {
     quantity: number;
     unit: PriceUnit;
     pricePerUnit: number;
+    grossPricePerUnit?: number;
     vatRate: VatRate;
     advertisementId?: string;
     variantId?: string;
@@ -204,6 +205,7 @@ export type B2bDocumentLineItemRequestDto = {
     quantity: number;
     unit: PriceUnit;
     pricePerUnit: number;
+    vatIncluded?: boolean | null;
     vatRate: VatRate;
     advertisementId?: string | null;
     variantId?: string | null;
@@ -694,6 +696,7 @@ export type CategoryAttributeDto = {
     isCompatibilityKey: boolean;
     isInherited: boolean;
     isVariantKey: boolean;
+    isLineAxis: boolean;
     showInListing: boolean;
     valueLevel: AttributeValueLevel;
     rank: string;
@@ -1010,6 +1013,9 @@ export type CreateProposalRequestDto = {
     price: number;
     variantId?: string | null;
     productionDays?: number | null;
+    revisions?: number | null;
+    subscriptionPeriodCount?: number | null;
+    subscriptionPeriodUnit?: SubscriptionPeriodUnit | null;
     validUntil?: string | null;
     terms?: string | null;
     fileId?: string | null;
@@ -1073,6 +1079,12 @@ export type DeliveryDocumentType = 'LABEL' | 'WAYBILL';
 
 export type DiscountType = 'GLOBAL' | 'CATEGORY' | 'ADVERTISEMENT';
 
+export type DispatchContractTariffDto = {
+    provider: IntegrationProvider;
+    carrierKey: string;
+    tariffId: number;
+};
+
 export type DispatchFulfillmentRequestDto = {
     carrierName?: string | null;
     trackingNumber?: string | null;
@@ -1080,6 +1092,7 @@ export type DispatchFulfillmentRequestDto = {
     senderAddressId?: string | null;
     places?: Array<DispatchPlaceDto> | null;
     dropOffPointId?: string | null;
+    contractTariff?: DispatchContractTariffDto | null;
 };
 
 export type DispatchPlaceDto = {
@@ -1129,6 +1142,8 @@ export type DisputeEvidenceResponseDto = {
 
 export type DisputeModerationAction = 'RESOLVE' | 'REQUEST_EVIDENCE' | 'RESUME_MEDIATION';
 
+export type DisputePartyAction = 'CANCEL' | 'ADD_EVIDENCE' | 'APPEAL';
+
 export type DisputeReason = 'NOT_RECEIVED' | 'NOT_AS_DESCRIBED' | 'FILE_NOT_OPENING' | 'INCOMPLETE_PACKAGE' | 'WRONG_FORMAT' | 'DAMAGED_IN_DELIVERY' | 'RETURN_REJECTED' | 'OTHER';
 
 export type DisputeResponseDto = {
@@ -1149,15 +1164,26 @@ export type DisputeResponseDto = {
     resolution?: DisputeDecisionType;
     appealReason?: string;
     appealedAt?: string;
+    appealedBy?: string;
     appealUntil?: string;
     cancelledAt?: string;
     cancelledBy?: string;
     resolutionDue?: string;
+    position?: DisputedPositionDto;
+    initiatorDisputes?: number;
     own: boolean;
     moderationActions: Array<DisputeModerationAction>;
+    partyActions: Array<DisputePartyAction>;
 };
 
 export type DisputeStatus = 'OPEN' | 'IN_MEDIATION' | 'AWAITING_EVIDENCE' | 'APPEALED' | 'CANCELLED' | 'RESOLVED';
+
+export type DisputedPositionDto = {
+    title?: string;
+    variantName?: string;
+    imageUrl?: string;
+    fulfillmentId?: string;
+};
 
 export type DocumentApprovalDto = {
     id: string;
@@ -1235,9 +1261,9 @@ export type ElectronicWaybillResponseDto = {
     stageAt?: string;
 };
 
-export type EntityStatus = 'ACCEPTED' | 'ACTIVE' | 'BLOCKED' | 'CANCELLED' | 'DELETED' | 'PENDING' | 'PENDING_VERIFICATION' | 'PENDING_MODERATION' | 'REJECTED' | 'DRAFT' | 'ARCHIVED' | 'CLOSED' | 'EXPIRED' | 'DONE' | 'FAILED';
+export type EntityStatus = 'ACTIVE' | 'BLOCKED' | 'CANCELLED' | 'DELETED' | 'PENDING' | 'PENDING_MODERATION' | 'REJECTED' | 'DRAFT' | 'ARCHIVED' | 'CLOSED' | 'DONE';
 
-export type EntityType = 'USER' | 'USER_PROFILE' | 'USER_SETTINGS' | 'USER_CONTACT' | 'LIST_VIEW' | 'USER_SESSION' | 'USER_CONSENT' | 'ACCOUNT_MERGE_REQUEST' | 'CONTACT_CHANGE_REQUEST' | 'CONTACT_CHANGE_REVERT' | 'API_KEY' | 'SANDBOX' | 'CLIENT_APP_AUTHORIZATION' | 'CLIENT_APP_CONNECTION' | 'DEVELOPER_APP' | 'STAFF_ROLE' | 'ORGANIZATION' | 'ORGANIZATION_MEMBER' | 'ORGANIZATION_ROLE' | 'ORGANIZATION_MEMBER_REQUEST' | 'ORGANIZATION_MEMBER_INVITATION' | 'ORGANIZATION_BRANCH' | 'ORGANIZATION_BANK_DETAILS' | 'ORGANIZATION_SIGNATORY' | 'ORGANIZATION_SEAL' | 'ORGANIZATION_EDO_BOX' | 'ORGANIZATION_DOMAIN' | 'ORGANIZATION_CERTIFICATE' | 'ORGANIZATION_DOCUMENT' | 'ORGANIZATION_VERIFICATION' | 'ORGANIZATION_VERIFICATION_DECISION' | 'OWNERSHIP_TRANSFER' | 'REGISTRY_ENTRY' | 'ADVERTISEMENT' | 'ADVERTISEMENT_IMAGE' | 'ADVERTISEMENT_VIDEO' | 'ADVERTISEMENT_MEDIA' | 'ADVERTISEMENT_DOCUMENT' | 'ADVERTISEMENT_VARIANT' | 'PACKAGE_VERSION' | 'OWNER_ATTRIBUTE_FILE' | 'PACKAGE_GIT_SOURCE' | 'REPOSITORY_TOKEN' | 'ADVERTISEMENT_REVISION' | 'ADVERTISEMENT_INSPECTION' | 'ADVERTISEMENT_INSPECTION_MEDIA' | 'PARTNER_PROFILE' | 'CATEGORY' | 'CATEGORY_ATTRIBUTE' | 'CATEGORY_COMPONENT' | 'CATEGORY_VARIANT' | 'PICTURE_VARIANT' | 'SERVICE_TILE' | 'CATALOG_ATTRIBUTE' | 'ATTRIBUTE_VALUE' | 'ATTRIBUTE_VALUE_GROUP' | 'PRODUCT_LINE' | 'MODEL' | 'MODEL_CODE' | 'MODEL_OFFER' | 'MODEL_PARTS_PROPOSAL' | 'MODEL_PART_LINK' | 'MODEL_SOURCE' | 'MODEL_SOURCE_MAPPING' | 'MODEL_BRAND_LINE' | 'MODEL_NAME_RULE' | 'MODEL_IMPORT_REVIEW' | 'BRAND_OWNERSHIP' | 'PRODUCT_CLASSIFIER_CODE' | 'PLATFORM_PROMOTION' | 'SELLER_PAGE_TEMPLATE' | 'SELLER_PROMO_CODE' | 'SHARED_CART' | 'BUNDLE' | 'BUNDLE_ITEM' | 'WEBHOOK' | 'QUESTION' | 'EXPERT_PICK' | 'INQUIRY' | 'PROPOSAL' | 'RFQ' | 'RFQ_QUOTE' | 'HIRING_RESPONSE' | 'LEASING_LEAD' | 'REVIEW' | 'RATING_FRAUD' | 'CHAT' | 'MESSAGE' | 'TICKET' | 'COMPLAINT' | 'DISPUTE' | 'DISPUTE_DECISION' | 'APPEAL' | 'KB_ARTICLE' | 'KB_CATEGORY' | 'KB_TEST' | 'KB_TEMPLATE' | 'KB_ADAPTATION_PLAN' | 'PUBLICATION_COMMENT' | 'KB_COMMENT_THREAD' | 'COUNTRY' | 'ADDRESS' | 'ADMIN_DIVISION' | 'GAR_VERSION' | 'PAYMENT' | 'PLATFORM_INVOICE' | 'SUBSCRIPTION' | 'SUBSCRIPTION_PLAN' | 'REGISTRATION_PROMOTION' | 'REFUND' | 'FISCAL_RECEIPT' | 'PAYMENT_METHOD' | 'ORDER' | 'PURCHASE' | 'FULFILLMENT' | 'DATA_STOCK_ITEM' | 'SHIPMENT' | 'SHIPMENT_CLAIM' | 'SHIPMENT_BATCH' | 'VEHICLE' | 'VEHICLE_TRIP' | 'DISPATCH_PLAN' | 'VEHICLE_REFUEL' | 'FLEET_COUNTER_READING' | 'MAINTENANCE_PLAN' | 'MAINTENANCE_WORK' | 'CHAIN_LINK' | 'WITHDRAWAL' | 'EXPECTED_INBOUND_PAYMENT' | 'INBOUND_TRANSFER' | 'PROMO_CODE' | 'PAID_SERVICE_OFFER' | 'PAID_SERVICE_ORDER' | 'ACHIEVEMENT' | 'ACHIEVEMENT_PROGRESS' | 'REWARD' | 'GIFT' | 'MODERATION_QUEUE' | 'MODERATION_TEMPLATE' | 'MODERATION_EXAMPLE' | 'BANNED_CONTENT' | 'INVENTORY_LOCATION' | 'INVENTORY_ITEM' | 'INVENTORY_MOVEMENT' | 'INVENTORY_MOVEMENT_LINE' | 'CATALOG_FEED' | 'SALES_CHANNEL' | 'MARKETPLACE_CATEGORY' | 'INVENTORY_RESERVATION' | 'AB_TEST' | 'USER_SEGMENT' | 'FUNNEL_DEFINITION' | 'METRIC_DEFINITION' | 'BOOKMARK' | 'BOOKMARK_COLLECTION' | 'COLLECTION_ITEM' | 'BLOGGER_PICK' | 'SOCIAL_ACCOUNT' | 'POST_SOURCE' | 'EXTERNAL_PROFILE' | 'ENTITY_SUBSCRIPTION' | 'SAVED_SEARCH' | 'FILE' | 'FILE_VERSION' | 'NOTIFICATION' | 'EMAIL_TEMPLATE' | 'OUTREACH_CAMPAIGN' | 'ADVERTISING_CAMPAIGN' | 'ADVERTISING_AD_GROUP' | 'ADVERTISING_KEYWORD' | 'ADVERTISING_NEGATIVE_KEYWORD' | 'ADVERTISING_COUNTER' | 'ADVERTISING_PRODUCT_BID' | 'ADVERTISING_AUDIENCE' | 'ADVERTISING_RULE' | 'ADVERTISING_ORD_CREATIVE' | 'OWNER_MAILING' | 'OWNER_MAILING_CHAIN' | 'OUTREACH_CONTACT' | 'OUTREACH_MAILBOX' | 'SECURITY_INCIDENT' | 'REPORT' | 'REPORT_TEMPLATE' | 'SCHEDULED_REPORT' | 'OWNER_ALERT_RULE' | 'OWNER_REPORT_SCHEDULE' | 'IMPORT_JOB' | 'SYSTEM_CONFIGURATION' | 'LEGAL_ENTITY' | 'LOOKUP_LIST' | 'LOOKUP_VALUE' | 'TRANSLATION' | 'SEARCH_SYNONYM' | 'THEME_SCHEME' | 'EXTERNAL_SERVICE' | 'RELEASE' | 'RELEASE_ENTRY' | 'API_SPECIFICATION' | 'INTEGRATION_PROVIDER' | 'ORGANIZATION_PROJECT' | 'ORGANIZATION_PROJECT_IMAGE' | 'ORGANIZATION_BRAND_CAPTION' | 'COUNTERPARTY' | 'FINANCE_WALLET' | 'FINANCE_CATEGORY' | 'FINANCE_OPERATION' | 'FINANCE_OBLIGATION' | 'FINANCE_OBJECT' | 'FINANCE_DEBT' | 'FINANCE_MATCH_RULE' | 'FINANCE_LEASE' | 'FINANCE_AGREEMENT' | 'LEAD' | 'LEAD_PIPELINE' | 'LEAD_STAGE' | 'LEAD_PARTICIPANT_ROLE' | 'LEAD_CUSTOM_FIELD' | 'LEAD_SITE_WIDGET' | 'LEAD_SPECIFICATION_LINE' | 'LEAD_RULE' | 'ASSIGNMENT_QUEUE' | 'REPLY_TEMPLATE' | 'TOUCH_SEQUENCE' | 'SPECIFICATION_TEMPLATE' | 'UTM_REQUEST' | 'CHANNEL_CONNECTION' | 'CHANNEL_CALL' | 'CHANNEL_DIALOG' | 'B2B_DOCUMENT' | 'COMMERCIAL_PROPOSAL' | 'CONTRACT' | 'DOCUMENT_SIGNATURE_REQUEST' | 'CONTRACT_TEMPLATE' | 'DOCUMENT_FORM' | 'CLOSING_BATCH' | 'DRIVE_FOLDER' | 'DRIVE_FILE' | 'DRIVE_SHARE_LINK' | 'TASK_PROJECT' | 'TASK_BOARD_COLUMN' | 'TASK' | 'TASK_CHECKLIST_ITEM' | 'TASK_LABEL' | 'TASK_TEMPLATE' | 'TASK_SPRINT' | 'CALENDAR_EVENT' | 'TIME_ENTRY' | 'SHIFT' | 'SHIFT_TYPE' | 'SHIFT_PATTERN' | 'SHIFT_ASSIGNMENT' | 'SHIFT_ABSENCE' | 'BOOKING_RESOURCE' | 'BOOKING_EXCEPTION' | 'BOOKING' | 'BOOKING_CALENDAR' | 'BOOKING_PASS' | 'BOOKING_SITE_WIDGET' | 'COMPLIANCE_RULE' | 'COMPLIANCE_ITEM' | 'TAX_PARAMETER' | 'FIXED_ASSET' | 'EMPLOYEE' | 'EMPLOYEE_LEAVE' | 'EMPLOYEE_SICK_LEAVE' | 'WORKPLACE' | 'CASH_REGISTER' | 'PATENT' | 'CIVIL_CONTRACT' | 'CIVIL_CONTRACT_ACT' | 'PAYROLL_RUN' | 'PROCUREMENT_NOTICE' | 'PROCUREMENT_SUBSCRIPTION' | 'PROCUREMENT_IMPORT_AREA' | 'PURCHASE_REQUISITION' | 'PROCUREMENT_PURCHASE' | 'PURCHASE_OFFER' | 'PURCHASE_PRICE_REQUEST' | 'PURCHASE_ORDER' | 'CONTRACT_EXECUTION' | 'EXECUTION_STAGE' | 'PURCHASE_BUDGET' | 'RECURRING_REQUISITION' | 'PRICE_AGREEMENT';
+export type EntityType = 'USER' | 'DEVELOPER_APP' | 'STAFF_ROLE' | 'ORGANIZATION' | 'ORGANIZATION_MEMBER' | 'ORGANIZATION_BRANCH' | 'ORGANIZATION_BANK_DETAILS' | 'ORGANIZATION_SIGNATORY' | 'ORGANIZATION_CERTIFICATE' | 'ADVERTISEMENT' | 'ADVERTISEMENT_IMAGE' | 'ADVERTISEMENT_VIDEO' | 'ADVERTISEMENT_VARIANT' | 'PACKAGE_VERSION' | 'OWNER_ATTRIBUTE_FILE' | 'ADVERTISEMENT_INSPECTION' | 'PARTNER_PROFILE' | 'PARTNER_PROGRAM' | 'PARTNER_PROGRAM_MATERIAL' | 'CATEGORY' | 'SERVICE_TILE' | 'CATALOG_ATTRIBUTE' | 'ATTRIBUTE_VALUE' | 'MODEL' | 'MODEL_OFFER' | 'MODEL_PARTS_PROPOSAL' | 'MODEL_SOURCE' | 'SELLER_PAGE_TEMPLATE' | 'BUNDLE' | 'WEBHOOK' | 'QUESTION' | 'EXPERT_PICK' | 'PROPOSAL' | 'RFQ_QUOTE' | 'REVIEW' | 'RATING_FRAUD' | 'CHAT' | 'MESSAGE' | 'TICKET' | 'COMPLAINT' | 'DISPUTE' | 'APPEAL' | 'KB_ARTICLE' | 'PUBLICATION_COMMENT' | 'PAYMENT' | 'SUBSCRIPTION' | 'FISCAL_RECEIPT' | 'ORDER' | 'FULFILLMENT' | 'SHIPMENT_CLAIM' | 'CHAIN_LINK' | 'EXPECTED_INBOUND_PAYMENT' | 'INBOUND_TRANSFER' | 'REWARD' | 'GIFT' | 'MODERATION_EXAMPLE' | 'INVENTORY_LOCATION' | 'INVENTORY_ITEM' | 'CATALOG_FEED' | 'SALES_CHANNEL' | 'BOOKMARK_COLLECTION' | 'BLOGGER_PICK' | 'POST_SOURCE' | 'EXTERNAL_PROFILE' | 'FILE' | 'ADVERTISING_CAMPAIGN' | 'ADVERTISING_ORD_CREATIVE' | 'REPORT' | 'OWNER_REPORT_SCHEDULE' | 'IMPORT_JOB' | 'LOOKUP_VALUE' | 'EXTERNAL_SERVICE' | 'RELEASE_ENTRY' | 'INTEGRATION_PROVIDER' | 'ORGANIZATION_PROJECT' | 'ORGANIZATION_BRAND_CAPTION' | 'COUNTERPARTY' | 'FINANCE_OPERATION' | 'FINANCE_DEBT' | 'FINANCE_LEASE' | 'LEAD' | 'CHANNEL_CALL' | 'B2B_DOCUMENT' | 'COMMERCIAL_PROPOSAL' | 'CONTRACT' | 'DOCUMENT_FORM' | 'DRIVE_FILE' | 'DRIVE_SHARE_LINK' | 'EMPLOYEE';
 
 export type ExportCompletedWebhookData = {
     exportId: string;
@@ -1245,7 +1271,7 @@ export type ExportCompletedWebhookData = {
     status: ReportGenerationStatus;
 };
 
-export type FileBucket = 'AVATARS' | 'DOCUMENTS' | 'TABLE_IMPORTS' | 'CATALOG_IMPORTS' | 'CATALOG_FEEDS' | 'BANK_STATEMENTS' | 'IMAGE_ARCHIVES' | 'ADVERTISEMENT_IMAGES' | 'DIGITAL_PREVIEWS' | 'PREVIEW_SOURCES' | 'PROJECTS' | 'ADVERTISEMENT_MODELS' | 'ADVERTISEMENT_DOCUMENTS' | 'CHAT_ATTACHMENTS' | 'CATEGORY_ASSETS' | 'CATEGORY_VECTORS' | 'CATEGORY_MODELS' | 'BRAND_ASSETS' | 'MODEL_PHOTOS' | 'REPORTS' | 'INSPECTION_MEDIA' | 'PARTNER_DOCS' | 'ADVERTISEMENT_VIDEOS' | 'ORG_PORTFOLIO' | 'ORG_CERTIFICATES' | 'ORG_LOGO' | 'ORG_STAMPS' | 'DOCUMENT_FORM_MEDIA' | 'REVIEW' | 'RELEASE_MEDIA' | 'SERVICE_LOGOS' | 'DEVELOPER_APP_LOGOS' | 'SELLER_PAGE_MEDIA' | 'KB_ARTICLE_MEDIA' | 'KB_ARTICLE_PRIVATE_MEDIA' | 'KB_ARTICLE_IMPORTS' | 'COLLECTION_COVERS' | 'ADVERTISING_CREATIVES' | 'REWARD_IMAGES' | 'DRIVE' | 'WORK_FILES' | 'MODERATION_EXAMPLES' | 'BUG_REPORT_SCREENSHOTS' | 'MAIL_ATTACHMENTS' | 'EXCHANGE_PARTS' | 'SOURCE_EXPORTS' | 'CALL_RECORDINGS' | 'COMPOSER_PACKAGES' | 'NPM_PACKAGES' | 'PYPI_PACKAGES' | 'QUARANTINE';
+export type FileBucket = 'AVATARS' | 'DOCUMENTS' | 'TABLE_IMPORTS' | 'CATALOG_IMPORTS' | 'CATALOG_FEEDS' | 'BANK_STATEMENTS' | 'IMAGE_ARCHIVES' | 'ADVERTISEMENT_IMAGES' | 'DIGITAL_PREVIEWS' | 'PREVIEW_SOURCES' | 'PROJECTS' | 'ADVERTISEMENT_MODELS' | 'ADVERTISEMENT_DOCUMENTS' | 'CHAT_ATTACHMENTS' | 'CATEGORY_ASSETS' | 'CATEGORY_VECTORS' | 'CATEGORY_MODELS' | 'BRAND_ASSETS' | 'MODEL_PHOTOS' | 'REPORTS' | 'INSPECTION_MEDIA' | 'PARTNER_DOCS' | 'ADVERTISEMENT_VIDEOS' | 'ORG_PORTFOLIO' | 'ORG_CERTIFICATES' | 'ORG_LOGO' | 'ORG_STAMPS' | 'DOCUMENT_FORM_MEDIA' | 'REVIEW' | 'RETURN_PHOTOS' | 'RELEASE_MEDIA' | 'SERVICE_LOGOS' | 'DEVELOPER_APP_LOGOS' | 'SELLER_PAGE_MEDIA' | 'KB_ARTICLE_MEDIA' | 'KB_ARTICLE_PRIVATE_MEDIA' | 'KB_ARTICLE_IMPORTS' | 'COLLECTION_COVERS' | 'ADVERTISING_CREATIVES' | 'REWARD_IMAGES' | 'DRIVE' | 'WORK_FILES' | 'PARTNER_MATERIALS' | 'MODERATION_EXAMPLES' | 'BUG_REPORT_SCREENSHOTS' | 'MAIL_ATTACHMENTS' | 'EXCHANGE_PARTS' | 'SOURCE_EXPORTS' | 'CALL_RECORDINGS' | 'COMPOSER_PACKAGES' | 'NPM_PACKAGES' | 'PYPI_PACKAGES' | 'QUARANTINE';
 
 export type FileDto = {
     /**
@@ -1352,9 +1378,9 @@ export type FileVariantDto = {
 
 export type FiscalReceiptStatus = 'AWAITING' | 'PENDING' | 'REGISTERED' | 'DONE' | 'FAILED';
 
-export type FulfillmentAction = 'DISPATCH' | 'HAND_OVER' | 'DELIVER_DATA' | 'SUBMIT_TASK' | 'DELIVER_WORK' | 'REQUEST_REVISION' | 'REQUEST_EXTENSION' | 'ANSWER_EXTENSION' | 'RECEIVE' | 'CANCEL' | 'RETURN';
+export type FulfillmentAction = 'DISPATCH' | 'HAND_OVER' | 'DELIVER_DATA' | 'SUBMIT_TASK' | 'DELIVER_WORK' | 'REQUEST_REVISION' | 'REQUEST_EXTENSION' | 'ANSWER_EXTENSION' | 'RECEIVE' | 'CANCEL' | 'RETURN' | 'CLAIM_RETURN' | 'OPEN_DISPUTE';
 
-export type FulfillmentCancellationCause = 'PAYMENT_REFUSED' | 'PICKUP_EXPIRED';
+export type FulfillmentCancellationCause = 'PAYMENT_REFUSED' | 'PICKUP_EXPIRED' | 'BOOKING_PASS_WITHDRAWN';
 
 export type FulfillmentExportRequestDto = {
     organizationId?: string | null;
@@ -1381,7 +1407,7 @@ export type FulfillmentItemDto = {
     dataDeliveries: Array<DataDeliveryMaskDto>;
     buyerDataLabel?: string;
     buyerData?: string;
-    subscription: boolean;
+    subscriptionId?: string;
     issuance?: FulfillmentItemIssuanceDto;
 };
 
@@ -1583,7 +1609,7 @@ export type InquiryResponseDto = {
 
 export type InquiryStatus = 'DRAFT' | 'ACTIVE' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN';
 
-export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'EGAIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'SMARTPRIX' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
+export type IntegrationProvider = 'GOOGLE_OAUTH' | 'VK_OAUTH' | 'YANDEX_OAUTH' | 'TBANK_ID' | 'SBER_ID' | 'ESIA' | 'TBANK_ACQUIRING' | 'TBANK_BUSINESS' | 'TOCHKA_API' | 'ALFA_API' | 'SBER_API' | 'TBANK_API' | 'TBANK_POS' | 'TBANK_ACQUIRING_REGISTRY' | 'YOOKASSA' | 'KKT' | 'ATOL_ONLINE' | 'OFD_RU' | 'OFD_YA' | 'FNS_NPD' | 'FNS_M4D' | 'FNS_EGRUL' | 'FNS_BFO' | 'GAR' | 'DADATA' | 'CHECKO' | 'EIS_PROCUREMENT' | 'ROSPATENT' | 'FNS_TNVED' | 'FNS_EDO_OPERATORS' | 'EEC_TNVED' | 'ESNSI' | 'MINTSIFRY_TSL' | 'CRPT' | 'VETIS' | 'EGAIS' | 'PHOTON' | 'VALHALLA' | 'TIMEZONE_BOUNDARY_BUILDER' | 'SELF_HOSTED_AI' | 'MTS_EXOLVE' | 'MTS_MARKETOLOG' | 'TELEGRAM' | 'MAX' | 'VK_SOCIAL' | 'SMTP' | 'WEB_PUSH' | 'CBR' | 'INDEXNOW' | 'FILE_CONVERTER' | 'SPEECH_RECOGNIZER' | 'APISHIP' | 'CDEK' | 'YANDEX_DELIVERY' | 'POCHTA' | 'DELLIN' | 'PECOM' | 'NATIONAL_CATALOG' | 'ICECAT' | 'CARS_BASE' | 'WIKIDATA' | 'GOOGLE_PLAY' | 'WIKIPEDIA' | 'FSA_REGISTRY' | 'VEHICLESDB' | 'RST_TYPE_APPROVAL' | 'REBRICKABLE' | 'MUSICBRAINZ' | 'EPREL' | 'PRODUCT_MARKUP' | 'OPENMVG' | 'GSMARENA' | 'BIKEZ' | 'SMARTPRIX' | 'DNS_SHOP' | 'TEXTDETOX' | 'VK_API' | 'YOUTUBE' | 'RSS_FEED' | 'WILDBERRIES' | 'OZON' | 'YANDEX_MARKET' | 'WILDBERRIES_API' | 'OZON_API' | 'YANDEX_MARKET_API' | 'ALIEXPRESS' | 'MEGAMARKET' | 'MAGNIT_MARKET' | 'KASPI' | 'AVITO' | 'AVITO_API' | 'TWO_GIS' | 'YANDEX_MAPS' | 'PAGE_READER' | 'VK_MARKET' | 'ADMITAD' | 'YANDEX_DIRECT' | 'VK_ADS' | 'TELEGRAM_ADS' | 'OZON_PERFORMANCE' | 'AVITO_PROMOTION' | 'WILDBERRIES_PROMOTION' | 'YANDEX_MARKET_BOOST' | 'CLICK_RU' | 'YANDEX_ORD' | 'YANDEX_METRIKA' | 'HOSTING_PANEL' | 'SABY' | 'MANGO_OFFICE' | 'NOVOFON' | 'BEELINE_PBX' | 'TELEGRAM_CHANNEL' | 'MAX_CHANNEL' | 'VK_CHANNEL' | 'AVITO_CHANNEL' | 'MAIL_CHANNEL' | 'YANDEX_MAIL' | 'MAILRU_MAIL' | 'GOOGLE_MAIL' | 'OMNICOMM' | 'GLONASSSOFT' | 'AUTOGRAPH' | 'FORT_MONITOR' | 'CALDAV' | 'ICAL_FEED' | 'GOOGLE_CALENDAR';
 
 export type InvoiceReminderStage = 'BEFORE_DUE' | 'DUE' | 'OVERDUE';
 
@@ -1785,7 +1811,7 @@ export type LeadResponseDto = {
 
 export type LeadRuleActionKind = 'LEAD' | 'ASSIGN' | 'REPLY' | 'PROPOSAL' | 'TASK' | 'STAGE' | 'NOTIFY' | 'SEQUENCE';
 
-export type LeadRuleFailure = 'MEMBER_LEFT' | 'QUEUE_EMPTY' | 'NO_MANAGER' | 'NO_CHANNEL' | 'NO_CLIENT' | 'STAGE_OUTSIDE_PIPELINE' | 'TEMPLATE_REMOVED' | 'SPECIFICATION_LIMIT' | 'SEQUENCE_REMOVED' | 'SEQUENCE_RUNNING' | 'DELIVERY_FAILED';
+export type LeadRuleFailure = 'MEMBER_LEFT' | 'QUEUE_EMPTY' | 'NO_MANAGER' | 'NO_CHANNEL' | 'NO_CLIENT' | 'STAGE_OUTSIDE_PIPELINE' | 'TEMPLATE_REMOVED' | 'SPECIFICATION_LIMIT' | 'SEQUENCE_REMOVED' | 'SEQUENCE_RUNNING' | 'LEAD_CLOSED' | 'DELIVERY_FAILED';
 
 export type LeadSource = 'INQUIRY' | 'JOB_RESPONSE' | 'TENDER' | 'LEASING' | 'CHAT' | 'PROPOSAL_REQUEST' | 'PROCUREMENT' | 'PLATFORM_TENDER' | 'MANUAL' | 'CHANNEL' | 'SITE' | 'SELLER_ORDER';
 
@@ -1880,7 +1906,7 @@ export type LocationDto = {
     postalCode?: string;
 };
 
-export type MeasureUnit = 'NANOMETER' | 'MILLIMETER' | 'CENTIMETER' | 'METER' | 'KILOMETER' | 'INCH' | 'RACK_UNIT' | 'SQUARE_MILLIMETER' | 'SQUARE_CENTIMETER' | 'SQUARE_METER' | 'ARE' | 'MILLILITER' | 'CUBIC_CENTIMETER' | 'LITER' | 'CUBIC_METER' | 'GRAM' | 'KILOGRAM' | 'TONNE' | 'MILLISECOND' | 'SECOND' | 'MINUTE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'KILOMETER_PER_HOUR' | 'METER_PER_MINUTE' | 'METER_PER_SECOND' | 'REVOLUTION_PER_MINUTE' | 'HERTZ' | 'MEGAHERTZ' | 'GIGAHERTZ' | 'WATT' | 'KILOWATT' | 'HORSEPOWER' | 'MECHANICAL_HORSEPOWER' | 'KILOVOLT_AMPERE' | 'JOULE' | 'WATT_HOUR' | 'MILLIAMPERE_HOUR' | 'AMPERE_HOUR' | 'AMPERE' | 'VOLT' | 'OHM' | 'BAR' | 'MILLIMETER_OF_WATER' | 'PASCAL' | 'DEGREE_CELSIUS' | 'KELVIN' | 'DEGREE' | 'MEGABYTE' | 'GIGABYTE' | 'TERABYTE' | 'MEGABYTE_PER_SECOND' | 'LITER_PER_DAY' | 'MILLILITER_PER_HOUR' | 'LITER_PER_HOUR' | 'LITER_PER_MINUTE' | 'CUBIC_METER_PER_HOUR' | 'CUBIC_METER_PER_DAY' | 'KILOGRAM_PER_DAY' | 'KILOGRAM_PER_HOUR' | 'GRAM_PER_MINUTE' | 'KILOGRAM_PER_CUBIC_METER' | 'GRAM_PER_SQUARE_METER' | 'TONNE_PER_SQUARE_METER' | 'DENIER' | 'MILLIGRAM_PER_MILLILITER' | 'LUMEN' | 'CANDELA_PER_SQUARE_METER' | 'DECIBEL' | 'DIOPTER' | 'MEGAPIXEL' | 'DOTS_PER_INCH' | 'LINES_PER_INCH' | 'TERAHASH_PER_SECOND' | 'FRAMES_PER_SECOND' | 'PAGES_PER_MINUTE' | 'STITCHES_PER_MINUTE' | 'BLOWS_PER_MINUTE' | 'STROKES_PER_MINUTE' | 'NEWTON_METER' | 'METER_PER_SECOND_SQUARED' | 'PIECES_PER_METER' | 'PERCENT' | 'PERCENT_BY_VOLUME' | 'TIMES' | 'PIECE' | 'THOUSAND' | 'PERSON' | 'PAGE' | 'TOOTH' | 'DROP' | 'READING' | 'RUBLE';
+export type MeasureUnit = 'NANOMETER' | 'MILLIMETER' | 'CENTIMETER' | 'METER' | 'KILOMETER' | 'INCH' | 'RACK_UNIT' | 'SQUARE_MILLIMETER' | 'SQUARE_CENTIMETER' | 'SQUARE_METER' | 'ARE' | 'MILLILITER' | 'CUBIC_CENTIMETER' | 'LITER' | 'CUBIC_METER' | 'GRAM' | 'KILOGRAM' | 'TONNE' | 'MILLISECOND' | 'SECOND' | 'MINUTE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'KILOMETER_PER_HOUR' | 'METER_PER_MINUTE' | 'METER_PER_SECOND' | 'REVOLUTION_PER_MINUTE' | 'HERTZ' | 'KILOHERTZ' | 'MEGAHERTZ' | 'GIGAHERTZ' | 'WATT' | 'KILOWATT' | 'HORSEPOWER' | 'MECHANICAL_HORSEPOWER' | 'KILOVOLT_AMPERE' | 'JOULE' | 'WATT_HOUR' | 'MILLIAMPERE_HOUR' | 'AMPERE_HOUR' | 'MILLIAMPERE' | 'AMPERE' | 'KILOAMPERE' | 'VOLT' | 'OHM' | 'BAR' | 'MILLIMETER_OF_WATER' | 'PASCAL' | 'DEGREE_CELSIUS' | 'KELVIN' | 'DEGREE' | 'MEGABYTE' | 'GIGABYTE' | 'TERABYTE' | 'MEGABYTE_PER_SECOND' | 'GIGABYTE_PER_SECOND' | 'MEGABIT_PER_SECOND' | 'GIGABIT_PER_SECOND' | 'LITER_PER_DAY' | 'MILLILITER_PER_HOUR' | 'LITER_PER_HOUR' | 'LITER_PER_MINUTE' | 'CUBIC_METER_PER_HOUR' | 'CUBIC_METER_PER_DAY' | 'KILOGRAM_PER_DAY' | 'KILOGRAM_PER_HOUR' | 'GRAM_PER_MINUTE' | 'KILOGRAM_PER_CUBIC_METER' | 'GRAM_PER_SQUARE_METER' | 'TONNE_PER_SQUARE_METER' | 'DENIER' | 'MILLIGRAM_PER_MILLILITER' | 'LUMEN' | 'CANDELA_PER_SQUARE_METER' | 'DECIBEL' | 'DIOPTER' | 'MEGAPIXEL' | 'DOTS_PER_INCH' | 'LINES_PER_INCH' | 'MEGAHASH_PER_SECOND' | 'GIGAHASH_PER_SECOND' | 'TERAHASH_PER_SECOND' | 'PETAHASH_PER_SECOND' | 'FRAMES_PER_SECOND' | 'PAGES_PER_MINUTE' | 'STITCHES_PER_MINUTE' | 'BLOWS_PER_MINUTE' | 'STROKES_PER_MINUTE' | 'NEWTON_METER' | 'METER_PER_SECOND_SQUARED' | 'PIECES_PER_METER' | 'PERCENT' | 'PERCENT_BY_VOLUME' | 'TIMES' | 'PIECE' | 'THOUSAND' | 'PERSON' | 'PAGE' | 'TOOTH' | 'DROP' | 'READING' | 'RUBLE';
 
 export type MergedLeadResponseDto = {
     id: string;
@@ -2047,6 +2073,7 @@ export type MovementRequestDto = {
     recipient?: VeterinaryRecipientDto | null;
     vehicleNumber?: string | null;
     transportStorage?: VeterinaryStorage | null;
+    extraCost?: number | null;
     allowCorrection?: boolean | null;
     lines: Array<MovementLineRequestDto>;
 };
@@ -2093,6 +2120,7 @@ export type MovementResponseDto = {
     amount?: number;
     goodsAmount?: number;
     costAmount?: number;
+    extraCost?: number;
     createdAt: string;
 };
 
@@ -2450,6 +2478,7 @@ export type PositionResponseDto = {
     veterinary: boolean;
     egaisProducts: Array<EgaisProductDto>;
     serialsMissing: boolean;
+    composed: boolean;
     costPrice?: number;
     stock: Array<StockLineDto>;
     quantityUnit?: QuantityUnit;
@@ -2475,6 +2504,10 @@ export type ProposalResponseDto = {
     price: number;
     variantId?: string;
     productionDays?: number;
+    revisions?: number;
+    subscriptionPeriodCount?: number;
+    subscriptionPeriodUnit?: SubscriptionPeriodUnit;
+    workTerms: boolean;
     validUntil?: string;
     terms?: string;
     fileId?: string;
@@ -2485,7 +2518,7 @@ export type ProposalResponseDto = {
     viewedAt?: string;
 };
 
-export type ProposalStatus = 'PENDING' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
+export type ProposalStatus = 'PENDING' | 'IN_NEGOTIATION' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'WITHDRAWN';
 
 export type ProposalType = 'COMMERCIAL_OFFER' | 'PRICE_REQUEST';
 
@@ -2579,6 +2612,7 @@ export type ReviewResponseDto = {
     targetId?: string;
     targetType?: RatingTargetType;
     targetName?: string;
+    targetOrganizationId?: string;
     advertisementId?: string;
     advertisementTitle?: string;
     advertisementNumber?: number;
@@ -2603,6 +2637,10 @@ export type ReviewResponseDto = {
     productionPhotos?: Array<FileDto>;
     productionPhotosApplicable?: boolean;
     pendingRevision?: ReviewRevisionDto;
+    editable?: boolean;
+    rejectionType?: RejectionType;
+    rejectionNote?: string;
+    rejectionNoteEn?: string;
 };
 
 export type ReviewRevisionDto = {
@@ -3149,9 +3187,11 @@ export type StockLineDto = {
     minQuantity?: number;
 };
 
-export type StockMovementSource = 'MANUAL' | 'IMPORT' | 'FEED' | 'MARKETPLACE' | 'RESERVATION' | 'SELLER_API' | 'ENROLLMENT' | 'B2B_DOCUMENT' | 'INCOMING_DOCUMENT' | 'SUPPLIER_ORDER' | 'SUPPLIER_CLAIM' | 'LEAD' | 'CHAIN_LINK' | 'TRANSFER_SHORTAGE' | 'TRANSFER_SURPLUS';
+export type StockMovementSource = 'MANUAL' | 'IMPORT' | 'FEED' | 'MARKETPLACE' | 'RESERVATION' | 'SELLER_API' | 'ENROLLMENT' | 'B2B_DOCUMENT' | 'INCOMING_DOCUMENT' | 'SUPPLIER_ORDER' | 'SUPPLIER_CLAIM' | 'LEAD' | 'PRODUCTION_RELEASE' | 'PRODUCTION_SCRAP' | 'PRODUCTION_TRANSFER' | 'TRANSFER_SHORTAGE' | 'TRANSFER_SURPLUS' | 'MAINTENANCE_WORK';
 
 export type StockMovementType = 'RECEIPT' | 'SALE' | 'CUSTOMER_RETURN' | 'SUPPLIER_RETURN' | 'WRITE_OFF' | 'TRANSFER' | 'STOCKTAKE' | 'ASSEMBLY' | 'PLACEMENT' | 'REVALUATION';
+
+export type SubscriptionPeriodUnit = 'WEEK' | 'MONTH';
 
 export type SupplierDecisionResponseDto = {
     decision: SupplierOrderDecision;
@@ -4267,6 +4307,30 @@ export type CustomerCareDisputeGetSellerDisputeResponses = {
 
 export type CustomerCareDisputeGetSellerDisputeResponse = CustomerCareDisputeGetSellerDisputeResponses[keyof CustomerCareDisputeGetSellerDisputeResponses];
 
+export type DealInquiryWithdrawSellerProposalData = {
+    body?: never;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        proposalId: string;
+    };
+    query?: never;
+    url: '/rest/v1/deal/seller/proposals/{proposalId}/withdraw';
+};
+
+export type DealInquiryWithdrawSellerProposalResponses = {
+    /**
+     * OK
+     */
+    200: ProposalResponseDto;
+};
+
+export type DealInquiryWithdrawSellerProposalResponse = DealInquiryWithdrawSellerProposalResponses[keyof DealInquiryWithdrawSellerProposalResponses];
+
 export type DealInquiryRejectSellerProposalData = {
     body?: never;
     headers?: {
@@ -4780,6 +4844,12 @@ export type InventoryInventoryListPositionsResponse = InventoryInventoryListPosi
 
 export type InventoryInventoryCreatePositionData = {
     body: PositionRequestDto;
+    headers?: {
+        /**
+         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
+         */
+        'Idempotency-Key'?: string | null;
+    };
     path?: never;
     query?: never;
     url: '/rest/v1/inventory/seller/positions';
@@ -4787,9 +4857,9 @@ export type InventoryInventoryCreatePositionData = {
 
 export type InventoryInventoryCreatePositionResponses = {
     /**
-     * OK
+     * Created
      */
-    200: PositionResponseDto;
+    201: PositionResponseDto;
 };
 
 export type InventoryInventoryCreatePositionResponse = InventoryInventoryCreatePositionResponses[keyof InventoryInventoryCreatePositionResponses];
@@ -4811,9 +4881,9 @@ export type InventoryInventoryCreateMovementData = {
 
 export type InventoryInventoryCreateMovementResponses = {
     /**
-     * OK
+     * Created
      */
-    200: MovementResponseDto;
+    201: MovementResponseDto;
 };
 
 export type InventoryInventoryCreateMovementResponse = InventoryInventoryCreateMovementResponses[keyof InventoryInventoryCreateMovementResponses];
@@ -5692,9 +5762,9 @@ export type TaskBookingSellPassData = {
 
 export type TaskBookingSellPassResponses = {
     /**
-     * OK
+     * Created
      */
-    200: BookingPassResponseDto;
+    201: BookingPassResponseDto;
 };
 
 export type TaskBookingSellPassResponse = TaskBookingSellPassResponses[keyof TaskBookingSellPassResponses];
@@ -5736,9 +5806,9 @@ export type TaskBookingBookData = {
 
 export type TaskBookingBookResponses = {
     /**
-     * OK
+     * Created
      */
-    200: BookingResponseDto;
+    201: BookingResponseDto;
 };
 
 export type TaskBookingBookResponse = TaskBookingBookResponses[keyof TaskBookingBookResponses];
@@ -5830,9 +5900,9 @@ export type TaskBookingBookVisitData = {
 
 export type TaskBookingBookVisitResponses = {
     /**
-     * OK
+     * Created
      */
-    200: Array<BookingResponseDto>;
+    201: Array<BookingResponseDto>;
 };
 
 export type TaskBookingBookVisitResponse = TaskBookingBookVisitResponses[keyof TaskBookingBookVisitResponses];

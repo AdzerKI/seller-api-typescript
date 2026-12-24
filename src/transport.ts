@@ -19,26 +19,35 @@ export function transport(config: ClientConfig): typeof fetch {
   return async (input, init) => {
     const request = new Request(input, init);
     const content = request.body === null ? {} : { body: await request.text() };
+    const wait = (millis: number) => delay(millis, undefined, { signal: request.signal });
     for (let attempt = 1; ; attempt++) {
       let response: Response;
       try {
-        response = await send(request.url, {
-          method: request.method,
-          headers: request.headers,
-          ...content,
-          signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeout)]),
-        });
+        response = await received(
+          await send(request.url, {
+            method: request.method,
+            headers: request.headers,
+            ...content,
+            signal: AbortSignal.any([request.signal, AbortSignal.timeout(timeout)]),
+          }),
+        );
       } catch (failure) {
         if (attempt >= times || request.signal.aborted) throw failure;
-        await delay(sleep);
+        await wait(sleep);
         continue;
       }
       if (response.ok) return response;
       const error = new ApiError(response.status, decode(await response.text()), response.headers);
       if (attempt >= times || !error.transient) throw error;
-      await delay(pause(response.headers, sleep));
+      await wait(pause(response.headers, sleep));
     }
   };
+}
+
+async function received(response: Response): Promise<Response> {
+  const content = await response.arrayBuffer();
+  const { status, statusText, headers } = response;
+  return new Response(content.byteLength === 0 ? null : content, { status, statusText, headers });
 }
 
 function pause(headers: Headers, sleep: number): number {

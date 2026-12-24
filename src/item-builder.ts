@@ -148,7 +148,9 @@ function fieldValue(field: string, value: unknown): unknown {
   if (value === null || value === undefined) return undefined;
   if (typeof value === 'boolean' || typeof value === 'number') return value;
   const textValue = String(value);
-  return NUMERIC_FIELDS.has(field) && NUMBER_PATTERN.test(textValue) ? Number(textValue) : textValue;
+  if (!NUMERIC_FIELDS.has(field)) return textValue;
+  if (textValue === '') return undefined;
+  return NUMBER_PATTERN.test(textValue) ? Number(textValue) : textValue;
 }
 
 function text(value: unknown): string | undefined {
