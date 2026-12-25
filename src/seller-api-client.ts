@@ -7,6 +7,8 @@ import { transport } from './transport.ts';
 
 export const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
+const LANGUAGE_HEADER = 'Accept-Language';
+
 export class SellerApiClient extends SellerApi {
   readonly config: ClientConfig;
 
@@ -21,6 +23,9 @@ export class SellerApiClient extends SellerApi {
     client.interceptors.request.use((request, options) => {
       if (IDEMPOTENT.has(`${request.method} ${options.url}`) && !request.headers.has(IDEMPOTENCY_HEADER)) {
         request.headers.set(IDEMPOTENCY_HEADER, randomUUID());
+      }
+      if (config.language !== undefined && !request.headers.has(LANGUAGE_HEADER)) {
+        request.headers.set(LANGUAGE_HEADER, config.language);
       }
       return request;
     });

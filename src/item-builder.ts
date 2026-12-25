@@ -1,6 +1,18 @@
 import { createHash } from 'node:crypto';
-import type { Model3dOrientationDto, ParcelDto, SellerCatalogItemDto } from './api/types.gen.ts';
-import { ItemFailure, type CatalogMapping, type Item, type ItemRecord, type ParcelMapping } from './catalog.ts';
+import type {
+  Model3dOrientationDto,
+  ParcelDto,
+  SellerCatalogItemDto,
+  SellerProductCardDto,
+} from './api/types.gen.ts';
+import {
+  ItemFailure,
+  type CatalogMapping,
+  type Item,
+  type ItemRecord,
+  type ParcelMapping,
+  type ProductCardMapping,
+} from './catalog.ts';
 
 const URL_PATTERN = /^https?:\/\//;
 
@@ -18,6 +30,8 @@ const PARCEL_SIZES = [
 ] as const;
 
 const PARCEL_PRECISION = 6;
+
+const TNVED_DIGITS = 10;
 
 const YES = 'да';
 
@@ -111,6 +125,9 @@ function item(
   const parcel = mapping.parcel === undefined ? undefined : parcelOf(record, mapping.parcel);
   if (parcel !== undefined) payload['parcel'] = parcel;
 
+  const productCard = mapping.productCard === undefined ? undefined : productCardOf(record, mapping.productCard);
+  if (productCard !== undefined) payload['productCard'] = productCard;
+
   const manager = text(valueAt(record, mapping.package?.manager));
   const packageName = text(valueAt(record, mapping.package?.name));
   if (manager !== undefined || packageName !== undefined) {
@@ -188,6 +205,16 @@ function parcelOf(record: ItemRecord, mapping: ParcelMapping): ParcelDto | undef
   const packaging = text(valueAt(record, mapping.packaging));
   if (packaging !== undefined) parcel['packaging'] = packaging;
   return parcel as ParcelDto;
+}
+
+// OTO-CLI-0178
+function productCardOf(record: ItemRecord, mapping: ProductCardMapping): SellerProductCardDto | undefined {
+  const code = text(record.value(mapping.code))?.trim() ?? '';
+  if (code === '') return undefined;
+  const classifier =
+    text(valueAt(record, mapping.classifier)) ??
+    (code.replace(/\D/g, '').length === TNVED_DIGITS ? 'TNVED' : 'OKPD2');
+  return { classifier: classifier as SellerProductCardDto['classifier'], code };
 }
 
 function orientationOf(value: unknown): Model3dOrientationDto | undefined {

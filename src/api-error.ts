@@ -10,6 +10,7 @@ const REQUEST_IN_FLIGHT = 'IDEMPOTENCY_REQUEST_IN_FLIGHT';
 
 export type Problem = {
   title?: string;
+  detail?: string;
   status?: number;
   errors?: Record<string, unknown>;
   details?: Record<string, unknown>;
@@ -38,6 +39,17 @@ export class ApiError extends Error {
 
   get invalid(): boolean {
     return CONTENT_REJECTIONS.has(this.status);
+  }
+
+  get reason(): string {
+    const { errors, detail, title, details } = this.problem;
+    const reasons = new Set(Object.values(errors ?? {}).filter((reason) => typeof reason === 'string'));
+    const fields = Object.entries(details ?? {}).map(
+      ([field, value]) => `${field}: ${typeof value === 'string' ? value : JSON.stringify(value)}`,
+    );
+    return [[...reasons].join('; ') || detail || title || String(this.status), fields.join('; ')]
+      .filter((part) => part !== '')
+      .join(' — ');
   }
 }
 

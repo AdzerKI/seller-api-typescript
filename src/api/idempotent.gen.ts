@@ -32,7 +32,6 @@ export const IDEMPOTENT: ReadonlySet<string> = new Set([
   "POST /rest/v1/order/seller/fulfillments/{id}/cancel",
   "POST /rest/v1/order/seller/bundles",
   "POST /rest/v1/order/seller/bundles/{id}/publish",
-  "POST /rest/v1/order/seller/bundles/{id}/items",
   "POST /rest/v1/order/seller/bundles/{id}/archive",
   "POST /rest/v1/rating/seller/reviews/{id}/reply",
   "POST /rest/v1/task/seller/booking/sessions/{id}/cancel",

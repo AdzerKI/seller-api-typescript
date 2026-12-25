@@ -6,6 +6,7 @@ export interface ClientConfig {
   readonly retryTimes?: number;
   readonly retrySleepMs?: number;
   readonly timeoutMs?: number;
+  readonly language?: string;
   readonly fetch?: typeof fetch;
 }
 

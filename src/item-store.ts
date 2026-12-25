@@ -1,3 +1,9 @@
+import type { SellerCatalogSyncResultDto } from './api/types.gen.ts';
+
+export const REMARKS = ['unknownBrand', 'unknownAttributes', 'unsupportedModel3dUrl', 'packageGitSource'] as const;
+
+export type ItemRemarks = Partial<Pick<SellerCatalogSyncResultDto, (typeof REMARKS)[number]>>;
+
 export interface ItemState {
   readonly key: string;
   readonly sku: string;
@@ -6,6 +12,8 @@ export interface ItemState {
   readonly error: string | null;
   readonly errorDetails: Record<string, unknown> | null;
   readonly syncedAt: Date | null;
+  readonly errorText?: string | null;
+  readonly remarks?: ItemRemarks | null;
 }
 
 export interface ItemStore {

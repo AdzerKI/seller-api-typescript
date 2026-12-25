@@ -25,6 +25,11 @@ export interface ParcelMapping {
   readonly packaging?: string;
 }
 
+export interface ProductCardMapping {
+  readonly code: string;
+  readonly classifier?: string;
+}
+
 export interface CatalogMapping {
   readonly category?: string;
   readonly shopCategory?: string;
@@ -33,6 +38,7 @@ export interface CatalogMapping {
   readonly images?: { readonly cover?: string; readonly second?: string; readonly gallery?: string };
   readonly model3d?: { readonly url?: string; readonly orientation?: string };
   readonly parcel?: ParcelMapping;
+  readonly productCard?: ProductCardMapping;
   readonly package?: { readonly manager?: string; readonly name?: string; readonly git?: string };
   readonly variants?: readonly VariantMapping[];
 }
@@ -47,12 +53,14 @@ export class ItemFailure extends Error {
 
   readonly error: string;
   readonly details: Record<string, unknown>;
+  readonly text: string | null;
 
-  constructor(error: string, details: Record<string, unknown> = {}) {
+  constructor(error: string, details: Record<string, unknown> = {}, text: string | null = null) {
     super(error);
     this.name = 'ItemFailure';
     this.error = error;
     this.details = details;
+    this.text = text;
   }
 }
 

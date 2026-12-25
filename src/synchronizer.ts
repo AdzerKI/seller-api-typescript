@@ -2,7 +2,7 @@ import type { SellerCatalogSyncResultDto } from './api/types.gen.ts';
 import { ApiError } from './api-error.ts';
 import { ItemFailure, type CatalogSource, type Item } from './catalog.ts';
 import { ItemBuilder } from './item-builder.ts';
-import type { ItemState, ItemStore } from './item-store.ts';
+import { REMARKS, type ItemRemarks, type ItemState, type ItemStore } from './item-store.ts';
 import type { SellerApiClient } from './seller-api-client.ts';
 import { SyncReport } from './sync-report.ts';
 
@@ -20,6 +20,11 @@ function moved(previous: ItemState | undefined, advertisementId: string | null):
     advertisementId !== null &&
     previous.advertisementId !== advertisementId
   );
+}
+
+function remarksOf(result: SellerCatalogSyncResultDto): ItemRemarks | null {
+  const remarks = REMARKS.flatMap((name) => (result[name] === undefined ? [] : [[name, result[name]] as const]));
+  return remarks.length === 0 ? null : (Object.fromEntries(remarks) as ItemRemarks);
 }
 
 export class Synchronizer {
@@ -133,7 +138,7 @@ export class Synchronizer {
         items[0] as Item,
         known,
         report,
-        new ItemFailure(title ?? String(failure.status), { ...errors, ...details }),
+        new ItemFailure(title ?? String(failure.status), { ...errors, ...details }, failure.reason),
       );
       return;
     }
@@ -154,6 +159,7 @@ export class Synchronizer {
     const previous = state?.advertisementId ?? null;
     const error = result.error ?? null;
     const details = error === null ? null : (result.errorDetails ?? null);
+    const errorText = error === null ? null : (result.errorText ?? null);
     const current: ItemState = {
       key: item.key,
       sku: item.sku,
@@ -162,6 +168,8 @@ export class Synchronizer {
       error,
       errorDetails: details,
       syncedAt: error === null ? new Date() : (state?.syncedAt ?? null),
+      errorText,
+      remarks: error === null ? remarksOf(result) : (state?.remarks ?? null),
     };
     // OTO-CLI-0175
     if (moved(state, advertisementId)) known.set(item.key, current);
@@ -170,7 +178,7 @@ export class Synchronizer {
     if (result.unknownAttributes !== undefined) report.unknown(catalog, item.sku, result.unknownAttributes);
     if (result.unknownBrand !== undefined) report.unknownBrand(catalog, item.sku, result.unknownBrand);
     if (result.unsupportedModel3dUrl !== undefined) report.unsupportedModel(catalog, item.sku, result.unsupportedModel3dUrl);
-    if (error !== null) report.fail(catalog, item.sku, error, details);
+    if (error !== null) report.fail(catalog, item.sku, error, details, errorText);
     else if (result.created) report.created++;
     else report.updated++;
   }
@@ -200,8 +208,10 @@ export class Synchronizer {
       error: failure.error,
       errorDetails: details,
       syncedAt: state?.syncedAt ?? null,
+      errorText: failure.text,
+      remarks: state?.remarks ?? null,
     });
-    report.fail(catalog, item.sku, failure.error, details);
+    report.fail(catalog, item.sku, failure.error, details, failure.text);
   }
 
   async #save(catalog: string, known: Map<string, ItemState>, state: ItemState) {

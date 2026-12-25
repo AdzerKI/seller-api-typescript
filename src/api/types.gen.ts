@@ -6,10 +6,6 @@ export type ClientOptions = {
 
 export type ActiveVersion = 'ORIGINAL' | 'PROCESSED';
 
-export type AddBundleItemRequestDto = {
-    advertisementId: string;
-};
-
 export type AddDisputeEvidenceRequestDto = {
     fileId: string;
     description?: string | null;
@@ -153,6 +149,7 @@ export type AttributeValueDto = {
     rank: string;
     parentValueKey?: string;
     group?: AttributeValueGroupDto;
+    itemCondition?: ItemCondition;
 };
 
 export type AttributeValueGroupDto = {
@@ -635,6 +632,20 @@ export type BundleItemResponseDto = {
     rank: string;
 };
 
+export type BundleRequestDto = {
+    advertisementIds: Array<string>;
+    title: string;
+    description?: string | null;
+    bundleDiscountPercent: number;
+};
+
+export type BundleRequestDtoPatch = {
+    advertisementIds?: Array<string>;
+    title?: string;
+    description?: string | null;
+    bundleDiscountPercent?: number;
+};
+
 export type BundleResponseDto = {
     id: string;
     title: string;
@@ -1003,13 +1014,6 @@ export type CounterpartyUpdateRequestDtoPatch = {
     managerUserId?: string | null;
     notes?: string | null;
     tags?: Array<string> | null;
-};
-
-export type CreateBundleRequestDto = {
-    advertisementIds: Array<string>;
-    title: string;
-    description?: string | null;
-    bundleDiscountPercent: number;
 };
 
 export type CreateProposalRequestDto = {
@@ -1406,6 +1410,8 @@ export type FulfillmentItemDto = {
     revokedAt?: string;
     returnUntil?: string;
     returnedQuantity: number;
+    refundedQuantity: number;
+    restockedQuantity: number;
     dataDelivery?: DataDeliveryMethod;
     dataDeliveries: Array<DataDeliveryMaskDto>;
     buyerDataLabel?: string;
@@ -1620,6 +1626,8 @@ export type InvoiceRemindersDto = {
     off: boolean;
     sent: Array<SentReminder>;
 };
+
+export type ItemCondition = 'NEW' | 'DISCOUNTED' | 'USED';
 
 export type KbArticleKind = 'ARTICLE' | 'NEWS';
 
@@ -2412,7 +2420,7 @@ export type ParcelDto = {
     packaging?: PackagingKind;
 };
 
-export type PaymentMethodType = 'CARD' | 'SBP' | 'WALLET';
+export type PaymentMethodType = 'CARD' | 'SBP' | 'T_PAY' | 'WALLET';
 
 export type PaymentOrderResponseDto = {
     paymentId?: string;
@@ -2497,6 +2505,27 @@ export type PositionResponseDto = {
 };
 
 export type PriceUnit = 'PIECE' | 'HOUR' | 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'KG' | 'TON' | 'METER' | 'SQUARE_METER' | 'CUBIC_METER' | 'LITER' | 'SET' | 'PROJECT' | 'UNIT' | 'SEAT';
+
+export type ProductCardCheckReason = 'CODE_UNKNOWN' | 'MARKED_PRODUCT' | 'DOCUMENT_MISSING' | 'DOCUMENT_NOT_FOUND' | 'DOCUMENT_DATE_MISMATCH' | 'DOCUMENT_STATUS' | 'DOCUMENT_COUNTRY' | 'DOCUMENT_LINK_MISMATCH' | 'DOCUMENT_CODE_MISMATCH' | 'DOCUMENT_SUSPENDED_IN_RF' | 'REGISTRY_UNAVAILABLE';
+
+export type ProductCardCheckStatus = 'PENDING' | 'ADMITTED' | 'REJECTED';
+
+export type ProductCardDocumentDto = {
+    kind: ProductCheckKind;
+    number: string;
+    date: string;
+    url?: string;
+};
+
+export type ProductCardDto = {
+    classifier: ProductClassifier;
+    code: string;
+    documents?: Array<ProductCardDocumentDto>;
+};
+
+export type ProductCheckKind = 'PESTICIDE' | 'MEDICINE' | 'MEDICAL_DEVICE' | 'STATE_REGISTRATION' | 'DIETARY_SUPPLEMENT' | 'CONFORMITY' | 'MARKING';
+
+export type ProductClassifier = 'TNVED' | 'OKPD2';
 
 export type Proposal = {
     leadId: string;
@@ -2776,6 +2805,8 @@ export type SellerAdResponseDto = {
     price?: number;
     priceUnit?: PriceUnit;
     variants: Array<SellerAdVariantDto>;
+    productCard?: ProductCardDto;
+    productCardCheck?: SellerProductCardCheckDto;
     createdAt?: string;
     updatedAt?: string;
 };
@@ -2847,6 +2878,7 @@ export type SellerCatalogItemDto = {
     model3dUrl?: string;
     model3dOrientation?: Model3dOrientationDto;
     parcel?: ParcelDto;
+    productCard?: SellerProductCardDto;
     variants?: Array<SellerCatalogVariantDto>;
     repositoryPackage?: RepositoryPackageDto;
     packageGitSource?: PackageGitSourceRequestDto;
@@ -3057,6 +3089,23 @@ export type SellerPricesResponseDto = {
     results: Array<SellerPriceResultDto>;
 };
 
+export type SellerProductCardCheckDto = {
+    status: ProductCardCheckStatus;
+    reasons: Array<ProductCardCheckReason>;
+};
+
+export type SellerProductCardDto = {
+    classifier: ProductClassifier;
+    /**
+     * Код товара по классификатору, с разделителями разрядов либо без
+     */
+    code: string;
+    /**
+     * Документы о соответствии. Без поля документы объявления остаются при прежнем коде и снимаются при смене кода, пустой перечень снимает их всегда
+     */
+    documents?: Array<ProductCardDocumentDto>;
+};
+
 export type SellerPromoCodeCreateRequestDto = {
     code: string;
     discountType: DiscountType;
@@ -3129,7 +3178,7 @@ export type SellerStatsResponseDto = {
     totalResponses: number;
 };
 
-export type SellerUploadBucket = 'PUBLICATION_MEDIA' | 'ORDER_EVIDENCE';
+export type SellerUploadBucket = 'PUBLICATION_MEDIA' | 'ORDER_EVIDENCE' | 'RETURN_PHOTOS';
 
 export type SellerUploadCompleteRequestDto = {
     fileId: string;
@@ -3303,12 +3352,6 @@ export type TouchResponseDto = {
     call?: ChannelCallResponseDto;
     chatId?: string;
     rating?: number;
-};
-
-export type UpdateBundleRequestDto = {
-    title?: string;
-    description?: string | null;
-    bundleDiscountPercent?: number;
 };
 
 export type UploadInitiateResponseDto = {
@@ -5301,7 +5344,7 @@ export type OrderPromotionListSellerBundlesResponses = {
 export type OrderPromotionListSellerBundlesResponse = OrderPromotionListSellerBundlesResponses[keyof OrderPromotionListSellerBundlesResponses];
 
 export type OrderPromotionCreateSellerBundleData = {
-    body: CreateBundleRequestDto;
+    body: BundleRequestDto;
     headers?: {
         /**
          * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
@@ -5345,30 +5388,6 @@ export type OrderPromotionPublishSellerBundleResponses = {
 };
 
 export type OrderPromotionPublishSellerBundleResponse = OrderPromotionPublishSellerBundleResponses[keyof OrderPromotionPublishSellerBundleResponses];
-
-export type OrderPromotionAddSellerBundleItemData = {
-    body: AddBundleItemRequestDto;
-    headers?: {
-        /**
-         * Ключ идемпотентности: повтор с тем же ключом и телом отдаёт ответ первого запроса, тот же ключ с другим телом — отказ; новое действие — новый ключ.
-         */
-        'Idempotency-Key'?: string;
-    };
-    path: {
-        id: string;
-    };
-    query?: never;
-    url: '/rest/v1/order/seller/bundles/{id}/items';
-};
-
-export type OrderPromotionAddSellerBundleItemResponses = {
-    /**
-     * OK
-     */
-    200: BundleDetailResponseDto;
-};
-
-export type OrderPromotionAddSellerBundleItemResponse = OrderPromotionAddSellerBundleItemResponses[keyof OrderPromotionAddSellerBundleItemResponses];
 
 export type OrderPromotionArchiveSellerBundleData = {
     body?: never;
@@ -5483,7 +5502,7 @@ export type OrderPromotionGetSellerBundleResponses = {
 export type OrderPromotionGetSellerBundleResponse = OrderPromotionGetSellerBundleResponses[keyof OrderPromotionGetSellerBundleResponses];
 
 export type OrderPromotionPatchSellerBundleData = {
-    body?: UpdateBundleRequestDto;
+    body?: BundleRequestDtoPatch;
     path: {
         id: string;
     };
@@ -5599,25 +5618,6 @@ export type OrderFulfillmentExportGetResponses = {
 };
 
 export type OrderFulfillmentExportGetResponse = OrderFulfillmentExportGetResponses[keyof OrderFulfillmentExportGetResponses];
-
-export type OrderPromotionDeleteSellerBundleItemData = {
-    body?: never;
-    path: {
-        id: string;
-        advertisementId: string;
-    };
-    query?: never;
-    url: '/rest/v1/order/seller/bundles/{id}/items/{advertisementId}';
-};
-
-export type OrderPromotionDeleteSellerBundleItemResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type OrderPromotionDeleteSellerBundleItemResponse = OrderPromotionDeleteSellerBundleItemResponses[keyof OrderPromotionDeleteSellerBundleItemResponses];
 
 export type PaymentWalletGetSellerEarningsData = {
     body?: never;

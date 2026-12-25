@@ -5,6 +5,7 @@ export interface SyncFailure {
   readonly sku: string;
   readonly error: string;
   readonly details: Record<string, unknown>;
+  readonly text: string | null;
 }
 
 export interface SyncGitSource {
@@ -42,8 +43,14 @@ export class SyncReport {
   readonly unknownBrands: SyncUnknownBrand[] = [];
   readonly unsupportedModels: SyncUnsupportedModel[] = [];
 
-  fail(catalog: string, sku: string, error: string, details: Record<string, unknown> | null): void {
-    this.failures.push({ catalog, sku, error, details: details ?? {} });
+  fail(
+    catalog: string,
+    sku: string,
+    error: string,
+    details: Record<string, unknown> | null,
+    text: string | null = null,
+  ): void {
+    this.failures.push({ catalog, sku, error, details: details ?? {}, text });
   }
 
   gitSource(catalog: string, sku: string, source: PackageGitSourceDto): void {
